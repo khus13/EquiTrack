@@ -73,6 +73,7 @@ Follow these instructions to run a local copy of the project on your machine for
 Make sure you have the following installed:
 * [Node.js](https://nodejs.org) (v18 or higher)
 * [Git](https://git-scm.com)
+* [XAMPP](https://www.apachefriends.org/)
 
 ### Installation
 1. **Clone the repository:**
@@ -87,13 +88,20 @@ Make sure you have the following installed:
    ```bash
    npm install
    ```
-4. **Set up environment variables:**
+   
+4. **Import the database:**
+   * Open XAMPP Control Panel
+   * Start **Apache** and **MySQL**
+   * Open [phpMyAdmin](http://localhost/phpmyadmin)
+   * Create a new database by importing **schema.sql** from EquiTrack/equitrack/database
+
+5. **Set up environment variables:**
    Create a `.env` file in the root directory and add the required keys (see `.env.example`):
    ```env
    PORT=3000
    DATABASE_URL=your_database_connection_string
    ```
-5. **Run the development server:**
+6. **Run the development server:**
    ```bash
    npm run dev
    ```
