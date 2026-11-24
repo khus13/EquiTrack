@@ -78,11 +78,11 @@ Make sure you have the following installed:
 ### Installation
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/khus13/EquiTrack.git
    ```
 2. **Navigate to the project folder:**
    ```bash
-   cd your-repo-name
+   cd .../EquiTrack/equitrack/frontend
    ```
 3. **Install dependencies:**
    ```bash
