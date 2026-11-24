@@ -105,7 +105,7 @@ Make sure you have the following installed:
    ```bash
    npm run dev
    ```
-   Open `http://localhost:3000` in your browser to view the app.
+   Open `http://localhost:5173` in your browser to view the app.
 
 ---
 
