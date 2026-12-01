@@ -5,7 +5,7 @@ EquiTrack is a digital tracking system aimed to note down broken equipment, tool
 * **Course:** CIS 2102 - Web Development II
 * **Instructor:** Sir Chris Ray Belarmino
 * **Semester:** First Semester, Academic Year 2026-2027
-* **Live Demo:** [Link to deployed site on Vercel, Netlify, or GitHub Pages]**(FILL IN)**
+* **Live Demo:** [Equitrack](equitrack.dcism.org)
 
 ---
 
