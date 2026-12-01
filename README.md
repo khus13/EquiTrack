@@ -262,5 +262,11 @@ Run it before submitting changes.
 
 ## Credits
 
-Original EquiTrack created for CIS 2102 (Web Development II), University of San Carlos, by Andrea Keisha To Chip,
-Enoch Matugas, Khugo Sebastian Auditor and Nathan Braxton Candelario Ares. v2 extends their project.
+Original EquiTrack created for CIS 2102 (Web Development II), University of San Carlos by;
+
+| Member Name | Role | Github |
+|-------------|------|--------|
+| Nathan Braxton Candelario H. Ares | Documentation & UX/UI Designer | <https://github.com/orangegivesmeknowledge-lab> |
+| Khugo Sebastian E. Auditor | UI/UX Designer and CI/CD Developer | <https://github.com/khus13> |
+| Enoch T. Matugas | API Integration & Testing | <https://github.com/Herondonor> |
+| Andrea Keisha L. To Chip | Project Manager & Database Architect | <https://github.com/ShadowZarina> |
