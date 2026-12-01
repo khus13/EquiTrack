@@ -1,182 +1,175 @@
-# EquiTrack
+# EquiTrack v2
 
-EquiTrack is a digital tracking system aimed to note down broken equipment, tools, and other facilities within the University of San Carlos - Talamban Campus. The system readily centralizes all reports of faulty utilities, bridging communication and resolution gaps between students, maintenance staff, and administrators.
+Digital tracking system for institutional equipment and infrastructure, built for the
+University of San Carlos – Talamban Campus (Cebu). Students and staff **report damaged
+equipment**, maintenance staff **repair and close reports**, and a Super Admin **manages
+users, reference data, the equipment directory and audit logs**.
 
-* **Course:** CIS 2102 - Web Development II
-* **Instructor:** Sir Chris Ray Belarmino
-* **Semester:** First Semester, Academic Year 2026-2027
-* **Live Demo:** [Equitrack](equitrack.dcism.org)
+This version extends the original EquiTrack project (same branding, campus buildings and demo
+data) with roles, a normalized database, CSRF protection, audit logs, a Tailwind design system
+and the PHP backend reorganised into `config / models / controllers / middleware / api`.
 
----
+## Stack
 
-## Table of Contents
-* [Features](#features)
-* [Screenshots](#screenshots)
-* [Tech Stack](#tech-stack)
-* [Getting Started](#getting-started)
-* [Project Structure](#project-structure)
-* [Team Members](#team-members)
-* [Acknowledgments](#acknowledgments)
+| Layer | Technology |
+|-------|------------|
+| Frontend | React 18, React Router 6, Vite 5, Tailwind CSS 3 |
+| Backend | Plain PHP 8.1+ (no framework), PDO + prepared statements, PHP sessions |
+| Database | MySQL 5.7+ / MariaDB 10.3+ |
 
----
+## Folder structure
 
-## Features  **(ADD MORE WHERE NEEDED)**
-* **User Authentication:** Users (students) can login and sign up.
-* **Case Reporting:** Users can file case reports of any defective facilities found as well as browse and view reports made by others.
-* **Verification & Modification of Reports:** Assigned maintenance staff can change the statuses of reports once the given facilities have been resolved physically.
-* **Administration:** Administrators can control accounts as well as check logs for login and security.
+```
+equitrack/
 
----
-
-## Screenshots
-
-| Home Page |
-| :---: |
-| <img width="959" height="454" alt="Screenshot 2026-11-18 235952" src="https://github.com/user-attachments/assets/f9d07503-7d62-452b-ba94-acd69bc652c3" /> |
-| Dashboard |
-| <img width="959" height="454" alt="Screenshot 2026-11-19 002729" src="https://github.com/user-attachments/assets/67cf7643-14f2-4f95-8971-c8c619da66fe" /> |
-| Filing a Report |
-| <img width="959" height="454" alt="Screenshot 2026-11-19 002355" src="https://github.com/user-attachments/assets/f410806e-05d7-4fcf-ac36-e731049f9d09" /> <img width="959" height="454" alt="Screenshot 2026-11-19 002403" src="https://github.com/user-attachments/assets/4255e3aa-8120-4362-8916-b96d6d0e3a3b" /> |
-| My Reports View |
-| <img width="959" height="454" alt="Screenshot 2026-11-19 002423" src="https://github.com/user-attachments/assets/ad98c9d0-8e20-44ad-a13c-ae68a9d73d18" /> <img width="959" height="454" alt="Screenshot 2026-11-19 002431" src="https://github.com/user-attachments/assets/365afab0-056e-4298-9664-ad9f1d3a9787" /> |
-| Edit Report |
-| <img width="502" height="432" alt="Screenshot 2026-11-19 002442" src="https://github.com/user-attachments/assets/c5a3e7af-e943-48cf-bd67-15977182d663" />
-<img width="502" height="432" alt="Screenshot 2026-11-19 002500" src="https://github.com/user-attachments/assets/158f0174-8bfd-40d9-a4bc-b391bb17b228" /> |
-| Reports Directory |
-| <img width="959" height="454" alt="Screenshot 2026-11-19 002519" src="https://github.com/user-attachments/assets/3c573bbc-ece2-4881-98dc-b773379cbfb8" /> |
-| Editing Profile Info |
-| <img width="959" height="454" alt="Screenshot 2026-11-19 002737" src="https://github.com/user-attachments/assets/7fa972fc-09ad-444d-a42c-914253268242" /> |
-| Account Password & Security |
-| <img width="959" height="454" alt="Screenshot 2026-11-19 002750" src="https://github.com/user-attachments/assets/c91725d8-c35f-4aec-be04-1b5435eb20da" /> <img width="756" height="607" alt="Screenshot 2026-11-19 002757" src="https://github.com/user-attachments/assets/ac45f1b3-f99e-4279-bb82-48416a320f0c" /> |
----
-## Tech Stack**(EDIT THESE)**
-* **Frontend:**
-   * React 18.3 (UI library)
-   * React Router 6.26 (client-side routing)
-   * Vite 5.4 (dev server and bundler)
-   * Tailwind CSS 3.4, with PostCSS and Autoprefixer (styling)
-   * Hanken Grotesk and Jost, loaded from Google Fonts
-* **Backend:** PHP 8.1+
-* **Database:** MySQL 5.7+ or MariaDB 10.3+
-* **Deployment:**
-   * Python scripts for API tests
-   * Local development on XAMPP or WAMP, with Vite proxying to the PHP server
-   * Apache routing for deployment
-
----
-
-## Getting Started**(FILL IN/TO BE CHECKED BY US)**
-
-Follow these instructions to run a local copy of the project on your machine for grading or testing.
-
-### Prerequisites
-Make sure you have the following installed:
-* [Node.js](https://nodejs.org) (v18 or higher)
-* [Git](https://git-scm.com)
-* [XAMPP](https://www.apachefriends.org/)
-
-### Installation
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/khus13/EquiTrack.git
-   ```
-2. **Navigate to the project folder:**
-   ```bash
-   cd .../EquiTrack/equitrack/frontend
-   ```
-3. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-   
-4. **Import the database:**
-   * Open XAMPP Control Panel
-   * Start **Apache** and **MySQL**
-   * Open [phpMyAdmin](http://localhost/phpmyadmin)
-   * Create a new database by importing **schema.sql** from EquiTrack/equitrack/database
-
-5. **Set up environment variables:**
-   Create a `.env` file in the root directory and add the required keys (see `.env.example`):
-   ```env
-   PORT=3000
-   DATABASE_URL=your_database_connection_string
-   ```
-6. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:5173` in your browser to view the app.
-
----
-
-## Project Structure**(FILL IN/ WE WILL HELP WITH THIS)**
-```text
-EquiTrack/
-├── README.md                      # Project overview, course info, features
-├── package-lock.json              # (empty root lockfile)
-└── equitrack/
-    ├── README.md                  # Full docs: setup, test accounts, deployment
-    ├── database/
-    │   ├── schema.sql             # Tables, keys, indexes + seed data
-    │   └── migrate_from_legacy.sql  # Optional: copy data from the old EquiTrack DB
-    ├── backend/                   # Plain PHP 8.1+ API (PDO, sessions)
-    │   ├── .env.example           # Sample environment variables (DB_HOST, DB_NAME...)
-    │   ├── router.php             # Router for PHP's built-in dev server
-    │   ├── api/
-    │   │   ├── index.php          # Front controller
-    │   │   ├── Router.php         # Request router
-    │   │   └── routes.php         # All endpoints
-    │   ├── config/                # config.php (.env loader), Database.php (PDO)
-    │   ├── controllers/           # Auth, Profile, User, Report, Equipment, Reference, Stats, Audit, File
-    │   ├── models/                # User, Report, Equipment, Reference, Stats, AuditLog (all SQL)
-    │   ├── middleware/            # Auth, Role, Csrf, Cors
-    │   ├── helpers/               # Response, Request, Validator, Uploader, Paginator
-    │   ├── scripts/               # create_user.php, backfill_report_equipment.php
-    │   └── uploads/reports/       # Uploaded report photos
-    ├── frontend/                  # React 18 + Vite + Tailwind
-    │   ├── public/                # Static assets (favicon.png, logo.png)
-    │   ├── index.html             # Vite HTML entry
-    │   ├── package.json           # Dependencies and scripts (dev, build, preview)
-    │   ├── vite.config.js         # Dev proxy: /api -> PHP :8000
-    │   ├── tailwind.config.js     # Design tokens
-    │   ├── postcss.config.js
-    │   ├── dist/                  # Production build output
-    │   └── src/
-    │       ├── main.jsx           # Application entry point
-    │       ├── App.jsx            # Route map
-    │       ├── index.css          # Tailwind layers / global styles
-    │       ├── components/        # Reusable UI components
-    │       │   ├── ui/            # Button, Form, Badges, Modal, Data, Feedback, Icons, SelectControl
-    │       │   ├── layout/        # Navbar, Sidebar, Footer, Logo, Layouts
-    │       │   ├── ErrorBoundary.jsx
-    │       │   ├── ProtectedRoute.jsx
-    │       │   ├── LocationSelects.jsx
-    │       │   └── ReportRow.jsx
-    │       ├── pages/             # Main application views
-    │       │   ├── Landing.jsx, Login.jsx, Register.jsx, FAQs.jsx
-    │       │   ├── Directory.jsx, ReportDetail.jsx, NotFound.jsx
-    │       │   ├── user/          # UserDashboard, SubmitReport, MyReports
-    │       │   ├── account/       # AccountProfile, AccountSecurity
-    │       │   ├── admin/         # AdminDashboard, ManageReports, Statistics, ReferenceData, DirectoryManage
-    │       │   └── superadmin/    # Users, AuditLogs
-    │       ├── context/           # AuthContext, MetaContext, ToastContext
-    │       ├── hooks/             # useApi, useListQuery
-    │       └── lib/               # api, constants, format, validators
-    └── tests/
-        ├── api_test.py            # Automated API tests
-        └── build_sqlite.py        # SQLite test DB builder
 ```
 
----
+## Test accounts (seed data)
 
-## Team Members
-* **Khugo Sebastian Enriquez Auditor** – UI/UX Developer and Version Control Manager – [GitHub](https://github.com)
-* **Andrea Keisha To Chip** – Frontend & Database Architecture – [GitHub](https://github.com)
-* **Enoch Tabotabo Matugas** – API Integration & Testing – [GitHub](https://github.com)
-* **Nathan Braxton Candelario Ares** – Documentation & Project Manager – [GitHub](https://github.com)
+| Role | E-mail | Password |
+|------|--------|----------|
+| Super Admin | `superadmin@usc.edu.ph` | `password123` |
+| Admin | `admin@usc.edu.ph` | `password123` |
+| User | `juan@usc.edu.ph` | `password123` |
 
----
+> **Delete or change these before going live.** Create real accounts with
+> `php backend/scripts/create_user.php super_admin you@usc.edu.ph "StrongPass123" First Last`.
 
-## Acknowledgments**(FILL IN)**
-* Inspiration or starter code references (e.g., [Make a README](https://www.makeareadme.com/) or [Best-README-Template](https://github.com/othneildrew/Best-README-Template)).**(MAY BE REMOVED)**
-* Third-party APIs, icon libraries (e.g., FontAwesome, Lucide), or tutorials used.
+## Setup on XAMPP / WAMP (development)
+
+**Prerequisites:** XAMPP or WAMP with PHP 8.1+ (`pdo_mysql`, `fileinfo`, `mbstring` enabled) · Node.js 18+.
+
+1. **Create the database.** Start Apache + MySQL, open phpMyAdmin → *Import* → choose
+   `database/schema.sql` → *Go*. This creates the `equitrack` database, all tables and the seed data.
+   (Command line alternative: `mysql -u root -p < database/schema.sql`)
+2. **Configure the backend.** Copy `backend/.env.example` to `backend/.env` and set `DB_USER` / `DB_PASS`
+   (XAMPP default: user `root`, empty password).
+3. **Start the PHP API** (keep this terminal open). With XAMPP's PHP on your PATH:
+   ```bash
+   cd backend
+   php -S 127.0.0.1:8000 router.php
+   ```
+   Check <http://127.0.0.1:8000/api/auth/me> → `{"success":true,...,"data":{"user":null,"csrf_token":"..."}}`.
+   *(Windows: use `C:\xampp\php\php.exe -S 127.0.0.1:8000 router.php`.)*
+4. **Start the frontend** in a second terminal:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+5. Open <http://localhost:5173> and sign in with a test account.
+
+Why it works: Vite forwards every `/api` request to PHP, so the browser sees ONE address and the
+session cookie + CSRF token behave exactly as in production (no CORS headaches).
+
+## Run without `npm run dev` (Apache serves everything)
+
+```bash
+cd frontend && npm run build          # creates frontend/dist
+```
+Copy the **contents of `frontend/dist`** next to `.htaccess` in the project root, then place the whole
+project in `htdocs/equitrack` (XAMPP) and open `http://localhost/equitrack/`. Apache needs `mod_rewrite`
+and `AllowOverride All`. If the site lives in a sub-folder, set `base: '/equitrack/'` in `vite.config.js`
+and `RewriteBase /equitrack/` at the top of `.htaccess`.
+
+## Deploying on the DCISM host (like the original project)
+
+1. `npm run build`, upload `frontend/dist/*` + `.htaccess` + `backend/` + `database/` (database folder is blocked from the web).
+2. Create the MySQL database in the hosting panel and import `schema.sql` in phpMyAdmin
+   (remove the `CREATE DATABASE` / `USE` lines at the top if the panel pre-creates the DB for you).
+3. On the server create `backend/.env`: `APP_ENV=production`, `APP_DEBUG=false`, and the DB credentials.
+4. Make `backend/uploads/reports` writable (`chmod 775`).
+5. Serve over **HTTPS** (the session cookie is automatically marked `Secure`).
+6. Log in, **delete the demo accounts**.
+
+## Moving data from the original EquiTrack database
+
+See the header of `database/migrate_from_legacy.sql` (rename old tables → import `schema.sql` → run the
+migration → copy old photos into `backend/uploads/reports/`).
+
+## `.env` reference (`backend/.env`)
+
+| Key | Meaning | Default |
+|-----|---------|---------|
+| `APP_ENV` / `APP_DEBUG` | `production` + `false` hides error details | `development` / `true` |
+| `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASS` | MySQL connection | `127.0.0.1` `3306` `equitrack` `root` *(empty)* |
+| `CORS_ALLOWED_ORIGINS` | Extra front-end origins (comma-separated) | `http://localhost:5173,...` |
+| `ALLOWED_EMAIL_DOMAINS` | Restrict self-registration, e.g. `usc.edu.ph` (empty = any) | *(empty)* |
+| `MAX_UPLOAD_MB` | Photo size limit (PHP's `upload_max_filesize` must be ≥ this) | `2` |
+
+Frontend (optional) `frontend/.env`: `VITE_API_BASE` – only if the API is on another address.
+
+## API overview
+
+All replies: `{ "success": true|false, "message": "...", "data": ... }`. Lists return
+`data: { items: [...], pagination: { page, per_page, total, total_pages } }`.
+Validation errors are `422` with `data.errors = { field: "message" }`. Codes used:
+`200 201 401 403 404 405 409 419 422 429 500`.
+
+Every write request must send the header `X-CSRF-Token` (get it from `GET /api/auth/me`).
+
+| Area | Endpoint | Who |
+|------|----------|-----|
+| Auth | `GET /auth/me` · `POST /auth/register` · `POST /auth/login` · `POST /auth/logout` | public |
+| Account | `PATCH /profile` · `PATCH /profile/password` · `POST /profile/deactivate` · `DELETE /profile` | signed in |
+| Reports | `GET /reports` (users: own only) · `POST /reports` (multipart) · `GET /reports/{id}` · `DELETE /reports/{id}` | signed in |
+|  | `PATCH /reports/{id}/status` · `GET /report-images/{id}` | admin / owner |
+| Directory | `GET /equipment` · `GET /equipment/{id}` | signed in |
+|  | `POST/PUT/DELETE /equipment[/{id}]` | super admin |
+| Reference | `GET /meta` | signed in |
+|  | `GET/POST/PUT/DELETE /reference/{campuses|buildings|rooms|categories|equipment_types|damage_types}` | admin read · super admin write |
+| Users | `GET/POST /users` · `GET/PUT/DELETE /users/{id}` · `PATCH /users/{id}/status` | super admin |
+| Stats | `GET /stats/public` · `/stats/me` · `/stats/dashboard` (admin) · `/stats/overview` (super admin) | varies |
+| Audit | `GET /audit-logs` | super admin |
+
+## Security measures
+
+Passwords hashed with `password_hash` (bcrypt) · PDO prepared statements everywhere · server-side validation
+and `strip_tags` sanitising · session cookie `HttpOnly`, `SameSite=Lax`, `Secure` on HTTPS, new session id at
+login · CSRF token on every write · role checks on the server for every route (the React guards are only UX) ·
+users can only read their own reports and photos · uploads: size + real MIME type + image check, random file
+names, stored outside public access and served through an authorised endpoint · CORS allow-list ·
+login throttling (10 failures / 15 min / IP) · audit log of important actions · last Super Admin cannot be
+removed · security headers (`nosniff`, `X-Frame-Options`).
+
+## Testing
+
+**Automated (backend):** `python3 tests/api_test.py` starts PHP's built-in server against a temporary SQLite copy of
+`schema.sql` and runs 120+ checks (auth, roles, CSRF, validation, upload rules, search/filter/sort/pagination,
+status workflow, audit log, CORS). Requires Python 3 + `pip install requests` and PHP with `pdo_sqlite`.
+Run it before submitting changes.
+
+**Manual checklist**
+
+- [ ] Register with a bad e-mail / short password → inline errors; valid data → logged in as *User*
+- [ ] Login with wrong password → error; correct → lands on the role's home page
+- [ ] Visit `/admin` as User → *Unauthorized*; visit `/dashboard` logged out → redirected to login
+- [ ] Submit report: empty form shows errors; GIF or >2 MB image rejected; valid report + photo → appears in *My reports*
+- [ ] Campus → Building → Room dropdowns filter each other
+- [ ] *My reports*: search, status filter, pagination, delete a **Pending** report
+- [ ] Directory: filter by category / campus / building / type, keyword search, pagination, “Report a problem” pre-fills the form
+- [ ] Admin dashboard counts match the table; “To repair” shows Urgent first
+- [ ] Manage reports: search, filter, sort by priority/status/date, pagination
+- [ ] Report detail: *Start work* → *Mark as solved* with remarks; timeline updates; user sees the remarks
+- [ ] Super Admin: create / edit / deactivate / delete a user; the only Super Admin cannot be deleted
+- [ ] Reference data: add campus → building → room; deleting a campus in use shows an error
+- [ ] Directory management: add, edit, delete equipment
+- [ ] Audit logs show login, report and user actions; filters work
+- [ ] Statistics page loads; Account → change password, deactivate, delete
+- [ ] Phone width (≈390 px): no sideways scrolling, menu opens, tables scroll inside their box
+- [ ] Keyboard only: Tab reaches everything, focus ring visible, modals close with Esc
+
+## Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| “Cannot reach the server” | PHP server (step 3) is not running, or wrong port |
+| `Something went wrong` / DB error | Check `backend/.env` credentials; MySQL running; `schema.sql` imported |
+| Photo upload fails | `upload_max_filesize`/`post_max_size` ≥ 2M in `php.ini`; `uploads/reports` writable |
+| “Security token missing” (419) | Refresh the page (session expired) |
+| Blank page after build on Apache | Enable `mod_rewrite` + `AllowOverride All` so `.htaccess` works |
+
+## Credits
+
+Original EquiTrack created for CIS 2102 (Web Development II), University of San Carlos, by Andrea Keisha To Chip,
+Enoch Matugas, Khugo Sebastian Auditor and Nathan Braxton Candelario Ares. v2 extends their project.
