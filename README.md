@@ -138,53 +138,91 @@ equitrack/                                     # Repository root
 > **Delete or change these before going live.** Create real accounts with
 > `php backend/scripts/create_user.php super_admin you@usc.edu.ph "StrongPass123" First Last`.
 
-## Setup on XAMPP / WAMP (development)
+## 1. Setup and Installation
 
-**Prerequisites:** XAMPP or WAMP with PHP 8.1+ (`pdo_mysql`, `fileinfo`, `mbstring` enabled) · Node.js 18+.
+### Setup on XAMPP / WAMP (Development)
 
-1. **Create the database.** Start Apache + MySQL, open phpMyAdmin → *Import* → choose
-   `database/schema.sql` → *Go*. This creates the `equitrack` database, all tables and the seed data.
-   (Command line alternative: `mysql -u root -p < database/schema.sql`)
-2. **Configure the backend.** Copy `backend/.env.example` to `backend/.env` and set `DB_USER` / `DB_PASS`
-   (XAMPP default: user `root`, empty password).
-3. **Start the PHP API** (keep this terminal open). With XAMPP's PHP on your PATH:
+**Prerequisites:** Node.js (v18 or higher) · XAMPP or WAMP with PHP 8.1+ (`pdo_mysql`, `fileinfo`, `mbstring` enabled) · PHP's `upload_max_filesize` and `post_max_size` set to at least 2 MB (XAMPP defaults already meet this requirement).
+
+1. **Create the database.** Start Apache + MySQL, open phpMyAdmin → *Import* → choose `database/schema.sql` → *Go*. This creates the `equitrack` database, all tables, and the seed data. (Command line alternative: `mysql -u root -p < database/schema.sql`).
+
+   *Warning: `schema.sql` begins by dropping every EquiTrack table. Re-importing erases all existing data.*
+
+2. **Configure the backend (only if needed).** The backend works without a `.env` file when using the XAMPP defaults (user `root`, empty password, database `equitrack`, host `127.0.0.1`). If your credentials differ, create `backend/.env`:
+
+   ```env
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_NAME=equitrack
+   DB_USER=root
+   DB_PASS=
+   ```
+
+3. **Point the Vite proxy to the PHP server.** In `frontend/vite.config.js`, the `/api` proxy target must point to the PHP development server:
+
+   ```js
+   proxy: {
+     '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false },
+   },
+   ```
+
+   (The proxy makes the browser see one origin, so the session cookie and CSRF token work without CORS setup.)
+
+4. **Start the PHP API** (keep this terminal open). With XAMPP's PHP on your PATH:
+
    ```bash
    cd backend
    php -S 127.0.0.1:8000 router.php
    ```
+
    Check <http://127.0.0.1:8000/api/auth/me> → `{"success":true,...,"data":{"user":null,"csrf_token":"..."}}`.
+
    *(Windows: use `C:\xampp\php\php.exe -S 127.0.0.1:8000 router.php`.)*
-4. **Start the frontend** in a second terminal:
+
+5. **Start the frontend** in a second terminal:
+
    ```bash
    cd frontend
    npm install
    npm run dev
    ```
-5. Open <http://localhost:5173> and sign in with a test account.
 
-Why it works: Vite forwards every `/api` request to PHP, so the browser sees ONE address and the
-session cookie + CSRF token behave exactly as in production (no CORS headaches).
+6. **Open** <http://localhost:5173> and sign in with a test account (all use the password `password123`):
 
-## Run without `npm run dev` (Apache serves everything)
+   | **Role** | **Email** |
+   |---|---|
+   | Super Admin | superadmin@usc.edu.ph |
+   | Admin | admin@usc.edu.ph |
+   | User | juan@usc.edu.ph |
+
+---
+
+## 2. Run without `npm run dev` (Apache serves everything)
+
+### Option A: Serve from the web root (recommended)
+
+Use an Apache virtual host, or an `htdocs` folder dedicated to this project, so the site lives at <http://localhost/>.
 
 ```bash
-cd frontend && npm run build          # creates frontend/dist
+cd frontend && npm run build  # creates frontend/dist
 ```
-Copy the **contents of `frontend/dist`** next to `.htaccess` in the project root, then place the whole
-project in `htdocs/equitrack` (XAMPP) and open `http://localhost/equitrack/`. Apache needs `mod_rewrite`
-and `AllowOverride All`. If the site lives in a sub-folder, set `base: '/equitrack/'` in `vite.config.js`
-and `RewriteBase /equitrack/` at the top of `.htaccess`.
 
-## Deploying on the DCISM host (like the original project)
+1. Copy the contents of `frontend/dist` next to `.htaccess` in the project root.
+2. Point Apache's document root (or a virtual host) at the project root, the folder containing `.htaccess`, `backend/`, and `database/`.
+3. Make sure `mod_rewrite` is enabled and the directory has `AllowOverride All`.
+4. Open <http://localhost/>.
 
-1. `npm run build`, upload `frontend/dist/*` + `.htaccess` + `backend/` + `database/` (database folder is blocked from the web).
-2. Create the MySQL database in the hosting panel and import `schema.sql` in phpMyAdmin
-   (remove the `CREATE DATABASE` / `USE` lines at the top if the panel pre-creates the DB for you).
-3. On the server create `backend/.env`: `APP_ENV=production`, `APP_DEBUG=false`, and the DB credentials.
-4. Make `backend/uploads/reports` writable (`chmod 775`).
-5. Serve over **HTTPS** (the session cookie is automatically marked `Secure`).
-6. Log in, **delete the demo accounts**.
+### Option B: Sub-folder (`htdocs/equitrack`)
 
+The frontend currently assumes it is served from `/`, so these changes are required before building:
+
+1. **`frontend/vite.config.js`:** Add `base: '/equitrack/'`.
+2. **`frontend/.env`:** Add `VITE_API_BASE=/equitrack/api`, otherwise API calls go to <http://localhost/api>.
+3. **`frontend/src/main.jsx`:** Change to `<BrowserRouter basename={import.meta.env.BASE_URL}>`, otherwise every route shows the 404 page.
+4. **Logo images:** In `Logo.jsx`, `Login.jsx`, and `Register.jsx`, replace `src="/logo.png"` with `src={`${import.meta.env.BASE_URL}logo.png`}`.
+5. **`.htaccess`:** Add `RewriteBase /equitrack/` as the first line after `RewriteEngine On`.
+
+Then run `npm run build`, copy the contents of `frontend/dist` next to `.htaccess`, place the whole project in `htdocs/equitrack`, and open <http://localhost/equitrack/>.
 ## Moving data from the original EquiTrack database
 
 See the header of `database/migrate_from_legacy.sql` (rename old tables → import `schema.sql` → run the
