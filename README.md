@@ -21,33 +21,7 @@ and the PHP backend reorganised into `config / models / controllers / middleware
 
 ```
 equitrack/
-├── .htaccess                 Apache routing: /api -> PHP, everything else -> React
-├── database/
-│   ├── schema.sql            tables, keys, indexes + seed data (import this)
-│   └── migrate_from_legacy.sql   optional: copy data from the original EquiTrack DB
-├── backend/
-│   ├── api/                  index.php (front controller), Router.php, routes.php (ALL endpoints)
-│   ├── config/               config.php (.env loader), Database.php (PDO)
-│   ├── controllers/          Auth, Profile, User, Report, Equipment, Reference, Stats, Audit, File
-│   ├── models/               User, Report, Equipment, Reference, Stats, AuditLog  (all SQL lives here)
-│   ├── middleware/           Auth, Role, Csrf, Cors
-│   ├── helpers/              Response, Request, Validator, Uploader, Paginator
-│   ├── uploads/              report photos (blocked from direct web access)
-│   ├── scripts/create_user.php   create real accounts from the command line
-│   ├── router.php            for PHP's built-in dev server
-│   └── .env.example
-├── frontend/
-│   ├── src/
-│   │   ├── components/ui/        Button, Form (inputs, select, file upload), Badges, Modal, Data (table,
-│   │   │                         pagination, stat cards, timeline, breadcrumbs, search bar), Feedback (skeleton, empty, alert)
-│   │   ├── components/layout/    Navbar, Sidebar, Footer, Layouts
-│   │   ├── context/              Auth, Toast, Meta (reference data)
-│   │   ├── hooks/ lib/           API client (CSRF), validators, formatters
-│   │   └── pages/                Landing, Login, Register, FAQs, Directory, ReportDetail, 404/403
-│   │       ├── user/ account/ admin/ superadmin/
-│   ├── tailwind.config.js    design tokens
-│   └── vite.config.js        dev proxy /api -> PHP :8000
-└── tests/                    automated API tests (see "Testing")
+
 ```
 
 ## Test accounts (seed data)
