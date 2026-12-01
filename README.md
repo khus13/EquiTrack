@@ -29,6 +29,44 @@ and the PHP backend reorganised into `config / models / controllers / middleware
 |          | Python 3 | Runs automated API tests. |
 |          | Git and GitHub | Version control |
 
+## Features
+
+### 1. User Accounts and Authentication
+- User registration, login, logout, and profile management.
+- Session-based authentication and role-based access control (User, Admin, Super Admin).
+- Password management and protected routes.
+
+### 2. Equipment and Facility Directory
+- Browse, search, filter, and view equipment and facility records.
+- Paginated listings with category and location filters.
+- Submit reports directly from equipment listings.
+
+### 3. Report Management
+- Submit reports with photographic evidence and campus locations.
+- View, search, filter, and track submitted reports.
+- Access report details, activity timelines, and resolution remarks.
+- Delete pending reports.
+
+### 4. Administrative Management
+- Admin dashboard with report statistics.
+- Review reports, update statuses, and record resolution remarks.
+- Super Admin management of user accounts, equipment records, and reference data.
+- Manage campuses, buildings, rooms, categories, equipment types, and damage types.
+- View audit logs and system statistics.
+
+### 5. Security
+- Password hashing and secure PHP sessions.
+- CSRF protection, server-side validation, and login attempt throttling.
+- Role and permission enforcement.
+- Secure file uploads and restricted photo access.
+- CORS configuration, security headers, and audit logging.
+
+### 6. Interface and Additional Features
+- Responsive interface for desktop and mobile devices.
+- Public landing page and FAQs.
+- Toast notifications and error handling.
+- Dynamic campus, building, and room selection.
+
 ## User Interface
 
 | **Home Page** |
