@@ -17,10 +17,101 @@ and the PHP backend reorganised into `config / models / controllers / middleware
 | Backend | Plain PHP 8.1+ (no framework), PDO + prepared statements, PHP sessions |
 | Database | MySQL 5.7+ / MariaDB 10.3+ |
 
+## User Interface
+
+| **Home Page** |
+|:---:|
+| <img width="1917" height="908" alt="Home Page" src="https://github.com/user-attachments/assets/117a604f-cda0-468c-8cf8-c6d201d084c5" /> |
+| **Log In** |
+| <img width="1917" height="911" alt="Log In" src="https://github.com/user-attachments/assets/c0c82638-4607-4fe9-991a-394e65dae09e" /> |
+| **Sign In** |
+| <img width="1917" height="910" alt="Screenshot 2026-12-01 214241" src="https://github.com/user-attachments/assets/eec16b04-90bd-4717-a114-b4c27a8e3d55" /> |
+| **Dashboard** |
+| <img width="1917" height="912" alt="Screenshot 2026-11-19 002729" src="https://github.com/user-attachments/assets/1838a0f2-5405-42d2-ad8f-746840ea53e1" /> |
+| **My Reports** |
+| <img width="1917" height="907" alt="Screenshot 2026-11-19 002719" src="https://github.com/user-attachments/assets/36a9635e-3bc4-4f71-b581-346a1ca73ca6" /> | \
+| **File A Report** |
+| <img width="1917" height="911" alt="Screenshot 2026-11-19 002355" src="https://github.com/user-attachments/assets/8e00b597-f84c-49e7-8d73-55e8a3e56d2c" /> <img width="1917" height="911" alt="Screenshot 2026-11-19 002403" src="https://github.com/user-attachments/assets/a315038c-b3da-4c17-9459-f466c1698c41" /> |
+| **View Own Report** |
+| <img width="1917" height="910" alt="Screenshot 2026-11-19 002423" src="https://github.com/user-attachments/assets/23a648b6-3a54-4249-8253-a94aec81e0ea" /> <img width="1917" height="910" alt="Screenshot 2026-11-19 002431" src="https://github.com/user-attachments/assets/374eb4a5-9dab-4a05-b50c-bd4298016b83" /> |
+| **Edit Own Report** |
+| <img width="1004" height="864" alt="Screenshot 2026-11-19 002442" src="https://github.com/user-attachments/assets/4a5baef3-67ff-4ae9-a986-0e981ed9b9e1" /> <img width="980" height="835" alt="Screenshot 2026-11-19 002500" src="https://github.com/user-attachments/assets/bbbe8f10-6f97-49f8-a146-68a5ed3c4c96" /> | 
+| **Report Directory** |
+| <img width="1917" height="910" alt="Screenshot 2026-11-19 002519" src="https://github.com/user-attachments/assets/1dfa9ace-29d0-4814-9e67-10b2935efe7e" /> |
+| **FAQ Page** |
+| <img width="1917" height="912" alt="Screenshot 2026-11-19 002703" src="https://github.com/user-attachments/assets/d2600a62-6dbf-417f-abe4-6dffe3e32bf7" /> |
+| **Profile Dropdown Menu** |
+| <img width="331" height="490" alt="Screenshot 2026-11-19 002710" src="https://github.com/user-attachments/assets/03486e25-1ca4-44c2-b06e-272f05aebe00" /> |
+| **Profile Info** |
+| <img width="1917" height="912" alt="Screenshot 2026-11-19 002737" src="https://github.com/user-attachments/assets/5f52c612-5851-482e-8242-de4ba5535e1c" /> |
+| **Password & Security** |
+| <img width="1917" height="911" alt="Screenshot 2026-11-19 002750" src="https://github.com/user-attachments/assets/3267f838-a87e-431e-8a6a-41ca503b91c7" /> |
+| **Change Password** |
+| <img width="756" height="607" alt="Screenshot 2026-11-19 002757" src="https://github.com/user-attachments/assets/4bbfa892-ad8b-4074-b80d-4cea01e0cc6f" /> |
+
 ## Folder structure
 
 ```
-equitrack/
+equitrack/                                     # Repository root
+├── README.md                                  # Project overview, setup guide and API reference
+├── .htaccess                                       # Apache routing: /api -> PHP, everything else -> React
+├── database/
+│   └── schema.sql                                      # Tables, keys, indexes + seed data
+├── backend/
+│   ├── .env                                        # Local environment settings (DB credentials, debug flag)
+│   ├── .env.example                                  # Template for .env
+│   ├── router.php                                       # Router for PHP's built-in dev server
+│   ├── api/
+│   │   ├── index.php                                   # Front controller: every /api request enters here
+│   │   ├── Router.php                                 # Matches URLs to controller methods
+│   │   └── routes.php                                 # The list of all endpoints
+│   ├── config/
+│   │   ├── config.php                                 # .env loader and settings helpers
+│   │   └── Database.php                            # PDO connection and query helpers
+│   ├── controllers/                                     # Request handlers
+│   │   ├── AuthController.php                   # Register, login, logout, session check
+│   │   ├── ProfileController.php                # Profile, password, deactivate/delete account
+│   │   ├── UserController.php                   # User management (Super Admin)
+│   │   ├── ReportController.php               # Submit, list, view, status update, delete reports
+│   │   ├── EquipmentController.php        # Equipment directory and records
+│   │   ├── ReferenceController.php         # Campuses, buildings, rooms, categories, types
+│   │   ├── StatsController.php                 #  Dashboard and overview statistics
+│   │   ├── AuditController.php                 # Audit log listing
+│   │   └── FileController.php                    # Serves report photos to authorized users
+│   ├── models/                                          # All SQL lives here
+│   │   ├── User.php, Report.php, Equipment.php
+│   │   └── Reference.php, Stats.php, AuditLog.php
+│   ├── middleware/                                               # Checks that run before controllers
+│   │   ├── AuthMiddleware.php                           # Requires a signed-in user
+│   │   ├── RoleMiddleware.php                           # Requires admin or super admin
+│   │   ├── CsrfMiddleware.php                            # Validates the CSRF token on writes
+│   │   └── CorsMiddleware.php                           # Allows only listed origins
+│   ├── helpers/                                                      # Shared utilities
+│   │   ├── Request.php,                           # Response.php Input reading and JSON responses
+│   │   ├── Validator.php                                         # Server-side input validation
+│   │   ├── Uploader.php                                        # Secure photo upload handling
+│   │   └── Paginator.php                                       # Pagination
+│   ├── scripts/ Command-line utilities
+│   │   ├── create_user.php                               # Create accounts, e.g. the first Super Admin
+│  │  └── backfill_report_equipment.php                     # Data-repair script for reports
+│   └── uploads/
+│       └── reports/            # Uploaded report photos, stored under random hashed file names
+├── frontend/
+│   ├── 
+│   ├── public/                                                  # Static files (favicon.png, logo.png)
+│   ├── dist/                                                       # Production build output
+│   │   ├── assets/                                             # Compiled, hashed JS and CSS bundles
+│   │   └── index.html, favicon.png, logo.png
+│   ├── node_modules/                                    # Installed npm packages
+│   └── src/
+│       ├── index.html                                               # App entry page
+│       ├── package.json, package-lock.json        # Dependencies and scripts
+│       ├── vite.config.js                                          # Vite config (Dev proxy /API -> backend)
+│       ├── tailwind.config.js                                  #  Design tokens
+│       └── postcss.config.js                                  # PostCSS setup for Tailwind
+└── tests/                                      # Automated API tests (Python, SQLite test database)
+          ├── api_test.py                            # End-to-end API tests
+          └──  build_sqlite.py                     # Converts schema.sql into a SQLite test database
 
 ```
 
