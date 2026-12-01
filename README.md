@@ -11,11 +11,23 @@ and the PHP backend reorganised into `config / models / controllers / middleware
 
 ## Stack
 
-| Layer | Technology |
-|-------|------------|
-| Frontend | React 18, React Router 6, Vite 5, Tailwind CSS 3 |
-| Backend | Plain PHP 8.1+ (no framework), PDO + prepared statements, PHP sessions |
-| Database | MySQL 5.7+ / MariaDB 10.3+ |
+| Layer | Technology | Purpose |
+|-------|------------|---------|
+| **Frontend** | React 18.3 | Builds the frontend user interface. |
+|          | React Router 6.26 | Handles navigation between application pages |
+|          | Vite 5.4 | Provides the frontend development server and build tools. |
+|          | Tailwind CSS 3.4 | Handles application styling. |
+|          | Google Fonts (Hanken Grotesk, Jost) | Typography|
+| **Backend** | PHP 8.1+ | Handles backend operations and API requests. | 
+|          | PDO | PHP database access interface for executing SQL queries securely |
+|          | PHP sessions | Session-based authentication |
+| **Database** | MySQL 5.7+ | Stores application data |
+| **Server** | Apache | Routes API to PHP and website content to React application |
+|          | PHP built-in server (router.php) | Development API server |
+| **Tools** | Node.js 18+ and npm | Runs Vite and manages frontend dependencies. |
+|          | XAMPP | Provides the local Apache and MySQL environment. |
+|          | Python 3 | Runs automated API tests. |
+|          | Git and GitHub | Version control |
 
 ## User Interface
 
