@@ -50,7 +50,7 @@ export default function Navbar() {
                   <IconUser className="h-6 w-6" />
                 </button>
                 {menu && (
-                  <div role="menu" className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-surface-line bg-surface-raised shadow-card">
+                  <div role="menu" className="account-menu absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-surface-line shadow-card">
                     <div className="border-b border-surface-line px-4 py-3">
                       <p className="truncate font-semibold">{user.full_name}</p>
                       <p className="truncate text-tiny text-muted">{user.email} · {ROLE_LABEL[user.role]}</p>

@@ -150,7 +150,7 @@ export default function Directory() {
         {/* ---------- results ---------- */}
         <section className="min-w-0" aria-live="polite">
           <div className="relative mb-5">
-            <IconSearch className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+            <IconSearch className="pointer-events-none absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-primary" />
             <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search by name, asset tag, building or room…" aria-label="Search the directory"
                    className="input rounded-xl py-3 pl-12 pr-4" />
           </div>

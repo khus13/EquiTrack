@@ -14,6 +14,7 @@ function themeColors() {
   return {
     text: `rgb(${text})`,
     page: `rgb(${page})`,
+    line: `rgb(${line})`,
     grid: `rgb(${line} / .45)`,
     green: `rgb(${primary})`,
     blue: `rgb(${blue})`,
@@ -51,7 +52,16 @@ export function ReportsByMonthChart({ items }) {
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { position: 'top', align: 'end', labels: { color: colors.text, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 18 } },
-          tooltip: { backgroundColor: colors.text, titleColor: colors.page, bodyColor: colors.page, padding: 12, cornerRadius: 10, displayColors: true },
+          tooltip: {
+            backgroundColor: colors.page,
+            titleColor: colors.text,
+            bodyColor: colors.text,
+            borderColor: colors.line,
+            borderWidth: 1,
+            padding: 12,
+            cornerRadius: 10,
+            displayColors: true,
+          },
         },
         scales: {
           x: { grid: { display: false }, ticks: { color: colors.text } },
@@ -106,7 +116,15 @@ export function DistributionChart({ title, items, color = 'green' }) {
         animation: { duration: 450, easing: 'easeOutQuart' },
         plugins: {
           legend: { display: false },
-          tooltip: { backgroundColor: colors.text, titleColor: 'white', bodyColor: 'white', padding: 11, cornerRadius: 9 },
+          tooltip: {
+            backgroundColor: colors.page,
+            titleColor: colors.text,
+            bodyColor: colors.text,
+            borderColor: colors.line,
+            borderWidth: 1,
+            padding: 11,
+            cornerRadius: 9,
+          },
         },
         scales: {
           x: { beginAtZero: true, ticks: { precision: 0, color: colors.text }, grid: { color: colors.grid }, border: { display: false } },

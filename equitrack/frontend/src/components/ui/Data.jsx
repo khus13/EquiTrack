@@ -49,7 +49,7 @@ const TONES = {
 };
 export function StatCard({ label, value, hint, tone = 'lime', icon: Icon, to, loading }) {
   const body = (
-    <div className={`h-full rounded-card border-2 bg-surface-raised p-5 transition ${TONES[tone]} ${to ? 'hover:bg-white/5' : ''}`}>
+    <div className={`h-full rounded-card border-2 bg-surface-raised p-6 transition ${TONES[tone]} ${to ? 'hover:bg-white/5' : ''}`}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-small font-medium text-muted">{label}</p>
         {Icon && <Icon className="h-5 w-5 opacity-80" />}
@@ -68,7 +68,7 @@ export function SearchFilterBar({ value, onChange, placeholder = 'Search…', ch
   return (
     <div className="mb-6 space-y-3" role="search">
       <div className="relative w-full">
-        <IconSearch className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+        <IconSearch className="pointer-events-none absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-primary" />
         <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
                className="input rounded-xl py-3 pl-12 pr-4" />
       </div>
