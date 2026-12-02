@@ -66,16 +66,18 @@ export function StatCard({ label, value, hint, tone = 'lime', icon: Icon, to, lo
 /** Search box + filters row. children = extra <select>s etc. */
 export function SearchFilterBar({ value, onChange, placeholder = 'Search…', children, onReset, showReset }) {
   return (
-    <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center" role="search">
-      <div className="relative flex-1">
+    <div className="mb-6 space-y-3" role="search">
+      <div className="relative w-full">
         <IconSearch className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
         <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
-               className="w-full rounded-pill border-2 border-transparent bg-surface-sunken py-3 pl-12 pr-4 text-white placeholder:text-muted focus:border-accent" />
+               className="input rounded-xl py-3 pl-12 pr-4" />
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        {children}
-        {showReset && <button type="button" onClick={onReset} className="btn btn-ghost btn-sm"><IconClose className="h-4 w-4" /> Reset</button>}
-      </div>
+      {(children || showReset) && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {children}
+          {showReset && <div className="flex items-center"><button type="button" onClick={onReset} className="btn btn-ghost btn-sm"><IconClose className="h-4 w-4" /> Reset</button></div>}
+        </div>
+      )}
     </div>
   );
 }
@@ -89,8 +91,8 @@ export function FilterSelect({ label, value, onChange, options, placeholder }) {
       onChange={(event) => onChange(event.target.value)}
       options={options}
       placeholder={placeholder || label}
-      className="min-w-[9rem] py-2 text-small"
-      containerClassName="w-auto min-w-[9rem]"
+      className="min-w-0 py-2.5 text-small"
+      containerClassName="w-full min-w-0"
     />
   );
 }

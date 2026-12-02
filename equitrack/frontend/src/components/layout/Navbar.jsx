@@ -27,7 +27,7 @@ export default function Navbar() {
   const reportFormPath = user && hasRole(user, 'admin') ? '/admin/reports/new' : '/reports/new';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-surface-line bg-surface-nav">
+    <header className="sticky top-0 z-40 border-b border-surface-line bg-surface-nav shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
         <Logo className="h-11" to={user ? homePathFor(user) : '/'} />
         <p className="hidden text-small font-semibold leading-tight xl:block">
@@ -44,7 +44,6 @@ export default function Navbar() {
               {!hasRole(user, 'admin') && <NavLink to="/directory" className={link}>Directory</NavLink>}
               {!hasRole(user, 'admin') && <span aria-hidden="true" className="mx-1 h-6 border-l border-white/15" />}
               <NavLink to="/faqs" className={link}>FAQs</NavLink>
-              <span aria-hidden="true" className="mx-1 h-6 border-l border-white/15" />
               <div className="relative" ref={box}>
                 <button type="button" onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu} aria-label="Account menu"
                         className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black hover:ring-2 hover:ring-accent">

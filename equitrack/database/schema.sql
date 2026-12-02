@@ -104,18 +104,7 @@ INSERT INTO `buildings` (`id`, `campus_id`, `name`, `code`) VALUES
 (22, 1, 'Alumni & Visitors Center', 'AVC'),
 (23, 1, 'Retreat House', 'RTH'),
 (24, 1, 'Population Studies Office', 'PSO'),
-(25, 1, 'COCOFED', 'COCOFED'),
-(26, 2, 'Arthur Dingman Building', 'AD'),
-(27, 2, 'Joseph Watzlawik Wing', 'JW'),
-(28, 2, 'Arch. Gabriel Reyes Wing', 'AGR'),
-(29, 2, 'Ernest Hoerdemann Building', 'EH'),
-(30, 2, 'Anselmo Bustos Sports Complex', 'AB'),
-(31, 2, 'Main Library', 'ML'),
-(32, 2, 'Wrocklage Yard', 'WY'),
-(33, 2, 'Swimming Pool', 'SP'),
-(34, 2, 'Tennis Court', 'TC'),
-(35, 2, 'Volleyball Court', 'VB'),
-(36, 2, 'Kolk\'s Nook', 'KN');
+(25, 1, 'COCOFED', 'COCOFED');
 
 -- --------------------------------------------------------
 
@@ -135,8 +124,7 @@ CREATE TABLE `campuses` (
 --
 
 INSERT INTO `campuses` (`id`, `name`, `code`, `address`) VALUES
-(1, 'Talamban Campus', 'TC', 'Nasipit, Talamban, Cebu City'),
-(2, 'Downtown Campus', 'DC', 'P. del Rosario St., Cebu City');
+(1, 'Talamban Campus', 'TC', 'Nasipit, Talamban, Cebu City');
 
 -- --------------------------------------------------------
 

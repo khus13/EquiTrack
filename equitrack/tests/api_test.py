@@ -112,7 +112,7 @@ try:
 
     print("\n== Meta + directory ==")
     r, j = anon.call("GET", "/meta")
-    check("public metadata supports logged-out directory", r.status_code == 200 and len(j["data"]["campuses"]) == 3)
+    check("public metadata supports logged-out directory", r.status_code == 200 and len(j["data"]["campuses"]) == 1)
     r, j = anon.call("GET", "/equipment", params={"status": "operational"})
     check("public directory supports status filter", r.status_code == 200 and all(x["status"] == "operational" for x in j["data"]["items"]))
     r_public, public_equipment = anon.call("GET", "/equipment", params={"per_page": 12})
@@ -130,12 +130,12 @@ try:
     check("equipment directory image without a linked photo -> 404", r.status_code == 404)
     r, j = user.call("GET", "/meta")
     m = j["data"]
-    check("meta has all reference lists", all(k in m for k in ["campuses", "buildings", "rooms", "categories", "damage_types", "equipment_types", "priorities"]) and len(m["campuses"]) == 3)
+    check("meta has all reference lists", all(k in m for k in ["campuses", "buildings", "rooms", "categories", "damage_types", "equipment_types", "priorities"]) and len(m["campuses"]) == 1)
     r, j = user.call("GET", "/equipment", params={"q": "seat"})
     check("equipment keyword search", j["data"]["pagination"]["total"] == 2, str(j["data"]["pagination"]))
     r, j = user.call("GET", "/equipment", params={"category_id": 2, "building_id": 4})
     check("equipment filter category+building", j["data"]["pagination"]["total"] == 1 and j["data"]["items"][0]["name"] == "Urinal Unit 2")
-    r, j = user.call("GET", "/equipment", params={"campus_id": 2})
+    r, j = user.call("GET", "/equipment", params={"campus_id": 999})
     check("equipment filter campus with no seeded buildings", j["data"]["pagination"]["total"] == 0)
     r, j = user.call("GET", "/equipment", params={"type_id": 6})
     check("equipment filter type", j["data"]["pagination"]["total"] == 2)
@@ -173,7 +173,7 @@ try:
     check("submit empty form -> 422 all fields", r.status_code == 422 and len(j["data"]["errors"]) >= 7, str(j["data"]))
     r, j = user.call("POST", "/reports", data=dict(base, building_id=4))
     check("room not in chosen building -> 422", r.status_code == 422 and "room_id" in j["data"]["errors"])
-    r, j = user.call("POST", "/reports", data=dict(base, campus_id=2))
+    r, j = user.call("POST", "/reports", data=dict(base, campus_id=999))
     check("building not on chosen campus -> 422", r.status_code == 422 and "building_id" in j["data"]["errors"])
     r, j = user.call("POST", "/reports", data=dict(base, room_id=9))
     check("room not in building -> 422", "room_id" in j["data"]["errors"])
@@ -382,7 +382,7 @@ try:
     check("admin cannot delete own account -> 403", r.status_code == 403)
 
     r, j = admin.call("GET", "/reference/campuses")
-    check("admin reference list", r.status_code == 200 and len(j["data"]) == 3)
+    check("admin reference list", r.status_code == 200 and len(j["data"]) == 1)
     r, j = admin.call("POST", "/reference/campuses", {"name": "North Campus", "code": "NC", "address": "Cebu"})
     check("admin creates campus", r.status_code == 201); cid = j["data"]["id"]
     r, j = admin.call("POST", "/reference/campuses", {"name": "North Campus", "code": "N2"})
