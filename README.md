@@ -95,7 +95,7 @@ users, reference data, the equipment directory and audit logs**.
 | **Change Password** |
 | <img width="756" height="607" alt="Screenshot 2026-11-19 002757" src="https://github.com/user-attachments/assets/4bbfa892-ad8b-4074-b80d-4cea01e0cc6f" /> |
 
-## Folder structure
+## Folder Structure
 
 ```
 equitrack/                                     # Repository root
@@ -161,12 +161,10 @@ equitrack/                                     # Repository root
 
 ```
 
-## Test accounts (seed data)
+## Accounts
 
 | Role | E-mail | Password |
 |------|--------|----------|
-| Super Admin | `superadmin@usc.edu.ph` | `password123` |
-| Admin | `admin@usc.edu.ph` | `password123` |
 | User | `juan@usc.edu.ph` | `password123` |
 
 > **Delete or change these before going live.** Create real accounts with
