@@ -87,14 +87,14 @@ try:
 
     print("\n== Registration ==")
     reg = Client()
-    r, j = reg.call("POST", "/auth/register", {"first_name": "", "last_name": "X1", "email": "bad", "password": "short", "confirm_password": "other"})
+    r, j = reg.call("POST", "/auth/register", {"first_name": "", "last_name": "X1", "email": "bad", "question_id": 1, "answer": "answer", "password": "short", "confirm_password": "other"})
     errs = j["data"]["errors"]
     check("register invalid -> 422 for every field", r.status_code == 422 and all(k in errs for k in ["first_name", "last_name", "email", "password", "confirm_password"]), str(errs))
-    r, j = reg.call("POST", "/auth/register", {"first_name": "Maria", "last_name": "Santos", "email": "maria@usc.edu.ph", "password": "abc12345", "confirm_password": "abc12345"})
+    r, j = reg.call("POST", "/auth/register", {"first_name": "Maria", "last_name": "Santos", "email": "maria@usc.edu.ph", "question_id": 2, "answer": "Bailey", "password": "abc12345", "confirm_password": "abc12345"})
     check("register ok -> 201 + logged in", r.status_code == 201 and j["data"]["user"]["role"] == "user")
-    r, j = Client().call("POST", "/auth/register", {"first_name": "Maria", "last_name": "Santos", "email": "maria@usc.edu.ph", "password": "abc12345", "confirm_password": "abc12345"})
+    r, j = Client().call("POST", "/auth/register", {"first_name": "Maria", "last_name": "Santos", "email": "maria@usc.edu.ph", "question_id": 2, "answer": "Bailey", "password": "abc12345", "confirm_password": "abc12345"})
     check("duplicate e-mail -> 422", r.status_code == 422 and "email" in j["data"]["errors"])
-    r, j = Client().call("POST", "/auth/register", {"first_name": "<b>Eve</b>", "last_name": "Y", "email": "e@usc.edu.ph", "password": "abc12345", "confirm_password": "abc12345"})
+    r, j = Client().call("POST", "/auth/register", {"first_name": "<b>Eve</b>", "last_name": "Y", "email": "e@usc.edu.ph", "question_id": 1, "answer": "answer", "password": "abc12345", "confirm_password": "abc12345"})
     check("html in name is rejected/cleaned", r.status_code in (201, 422))
 
     print("\n== Role protection ==")
@@ -120,7 +120,7 @@ try:
     check("public and signed-in directory share the same equipment total",
           r_public.status_code == 200 and r_user.status_code == 200
           and public_equipment["data"]["pagination"]["total"] == user_equipment["data"]["pagination"]["total"]
-          and public_equipment["data"]["pagination"]["per_page"] == user_equipment["data"]["pagination"]["per_page"] == 12)
+          and public_equipment["data"]["pagination"]["per_page"] == user_equipment["data"]["pagination"]["per_page"] == 10)
     _, public_stats = anon.call("GET", "/stats/public")
     check("landing equipment count matches directory total",
           public_stats["data"]["equipment_total"] == public_equipment["data"]["pagination"]["total"])
@@ -142,10 +142,10 @@ try:
     r, j = user.call("GET", "/equipment", params={"per_page": 5, "page": 3})
     check("equipment pagination", j["data"]["pagination"]["total_pages"] == 3 and len(j["data"]["items"]) == 1, str(j["data"]["pagination"]))
     r, j = user.call("GET", "/equipment", params={"per_page": 12})
-    check("directory can request twelve results per page",
-          r.status_code == 200 and j["data"]["pagination"]["per_page"] == 12
-          and len(j["data"]["items"]) == min(12, j["data"]["pagination"]["total"])
-          and j["data"]["pagination"]["total_pages"] == (j["data"]["pagination"]["total"] + 11) // 12,
+    check("directory page size is capped at ten",
+          r.status_code == 200 and j["data"]["pagination"]["per_page"] == 10
+          and len(j["data"]["items"]) == min(10, j["data"]["pagination"]["total"])
+          and j["data"]["pagination"]["total_pages"] == (j["data"]["pagination"]["total"] + 9) // 10,
           str(j["data"]["pagination"]))
     r, j = user.call("GET", "/equipment", params={"q": "' OR 1=1 --"})
     check("SQL-injection string in search is harmless", r.status_code == 200 and j["data"]["pagination"]["total"] == 0)
@@ -248,7 +248,7 @@ try:
           and directory["data"]["items"][0]["id"] == j["data"]["equipment_id"]
           and directory["data"]["items"][0]["open_reports"] == 1,
           str(directory["data"]))
-    r, directory = user.call("GET", "/equipment", params={"per_page": 12})
+    r, directory = user.call("GET", "/equipment", params={"per_page": 10})
     check("newly updated equipment appears on the first directory page",
           r.status_code == 200 and directory["data"]["items"][0]["id"] == j["data"]["equipment_id"],
           str(directory["data"]["items"][:1]))
@@ -265,7 +265,7 @@ try:
     r, j = admin.login("admin@usc.edu.ph")
     check("admin login", j["data"]["user"]["role"] == "admin")
     r, j = admin.call("POST", "/reports", data={})
-    check("admin may file a report (empty form is validated)", r.status_code == 422 and "item_name" in j["data"]["errors"])
+    check("admin cannot file a report -> 403", r.status_code == 403)
     r, j = admin.call("GET", "/stats/dashboard")
     d = j["data"]
     check("dashboard counts", d["counts"]["Pending"] == 7 and d["counts"]["In Progress"] == 1 and d["counts"]["Solved"] == 1, str(d["counts"]))
@@ -365,7 +365,7 @@ try:
     r, j = admin.call("POST", "/users", {"first_name": "A", "last_name": "B", "email": "ab@usc.edu.ph", "password": "Strong123", "role": "user"})
     check("admin cannot create users -> 403", r.status_code == 403)
 
-    r, j = Client().call("POST", "/auth/register", {"first_name": "Temp", "last_name": "Person", "email": "temp@usc.edu.ph", "password": "abc12345", "confirm_password": "abc12345"})
+    r, j = Client().call("POST", "/auth/register", {"first_name": "Temp", "last_name": "Person", "email": "temp@usc.edu.ph", "question_id": 2, "answer": "Bailey", "password": "abc12345", "confirm_password": "abc12345"})
     vid = j["data"]["user"]["id"]
     r, j = admin.call("PUT", f"/users/{vid}", {"first_name": "Temp", "last_name": "Edited", "email": "temp@usc.edu.ph", "role": "super_admin", "status": "active"})
     check("admin can edit a user but the role cannot change",
@@ -482,14 +482,28 @@ try:
     check("change password ok", r.status_code == 200)
     m2 = Client(); r, j = m2.login("maria@usc.edu.ph", "newpass123")
     check("login with new password", r.status_code == 200)
-    r, j = reg.call("POST", "/profile/deactivate", {"password": "bad"})
-    check("deactivate needs correct password", r.status_code == 422)
+    r, j = reg.call("PUT", "/profile/recovery-question", {
+        "question_id": 2, "answer": "Bailey", "current_password": "newpass123"
+    })
+    check("set password recovery question", r.status_code == 200)
+    r, j = Client().call("POST", "/auth/forgot-password", {
+        "email": "maria@usc.edu.ph", "question_id": 2, "answer": "wrong answer",
+        "password": "recovered123", "confirm_password": "recovered123"
+    })
+    check("incorrect recovery answer is rejected", r.status_code == 422 and "did not match" in j["message"])
+    r, j = Client().call("POST", "/auth/forgot-password", {
+        "email": "maria@usc.edu.ph", "question_id": 2, "answer": "  bailey ",
+        "password": "recovered123", "confirm_password": "recovered123"
+    })
+    check("recovery answer updates password", r.status_code == 200)
+    r, j = Client().login("maria@usc.edu.ph", "recovered123")
+    check("sign in with recovered password", r.status_code == 200)
+    r, j = reg.call("POST", "/profile/deactivate", {"password": "newpass123"})
+    check("regular user cannot deactivate own account", r.status_code == 403)
     r, j = reg.call("DELETE", "/profile", {"password": "newpass123"})
-    check("delete own account", r.status_code == 200)
+    check("regular user cannot delete own account", r.status_code == 403)
     r, j = reg.call("GET", "/auth/me")
-    check("session ended after delete", j["data"]["user"] is None)
-    r, j = Client().login("maria@usc.edu.ph", "newpass123")
-    check("deleted account cannot log in", r.status_code == 401)
+    check("regular user remains signed in", j["data"]["user"]["email"] == "maria@usc.edu.ph")
 
     print("\n== Logout ==")
     r, j = user.call("POST", "/auth/logout")

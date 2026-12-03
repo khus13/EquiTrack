@@ -6,8 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useListQuery, useSearchBox } from '../hooks/useListQuery.js';
 import { api, equipmentImageUrl } from '../lib/api.js';
 import { useMeta } from '../context/MetaContext.jsx';
-import { EQUIPMENT_STATUS_LABEL } from '../lib/constants.js';
-import { homePathFor } from '../lib/constants.js';
+import { EQUIPMENT_STATUS_LABEL, homePathFor, PAGE_SIZE } from '../lib/constants.js';
 import { Breadcrumbs, DataTable, Pagination } from '../components/ui/Data.jsx';
 import { EquipmentStatusBadge } from '../components/ui/Badges.jsx';
 import { EmptyState, ErrorState, CardSkeleton } from '../components/ui/Feedback.jsx';
@@ -15,8 +14,6 @@ import Button from '../components/ui/Button.jsx';
 import { IconSearch, IconPin, IconBox, IconChevronRight, IconImage } from '../components/ui/Icons.jsx';
 import ViewToggle from '../components/ui/ViewToggle.jsx';
 import { useViewMode } from '../hooks/useViewMode.js';
-
-const DIRECTORY_PAGE_SIZE = 12;
 
 /** A group of toggle chips; click an active chip again to clear it. */
 function Chips({ title, items, field, query, setQuery }) {
@@ -51,7 +48,7 @@ export default function Directory() {
   const [view, setView] = useViewMode('equipment-directory');
   const [sort, setSort] = useState({ key: 'name', dir: 'asc' });
 
-  const { data, loading, error, reload } = useApi(() => api.get('/equipment', { ...query, per_page: DIRECTORY_PAGE_SIZE }), [JSON.stringify(query)]);
+  const { data, loading, error, reload } = useApi(() => api.get('/equipment', { ...query, per_page: PAGE_SIZE }), [JSON.stringify(query)]);
 
   useEffect(() => {
     const refresh = () => reload();

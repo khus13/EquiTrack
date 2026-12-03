@@ -1,8 +1,7 @@
 <?php
 /**
  * controllers/ProfileController.php
- * "My Account" actions for the logged-in user: edit name/e-mail, change password,
- * deactivate or delete their own account.
+ * "My Account" actions for the logged-in user: edit name/e-mail and change password.
  */
 class ProfileController
 {
@@ -50,6 +49,48 @@ class ProfileController
         Response::ok(null, 'Password changed.');
     }
 
+    /** PUT /api/profile/recovery-question */
+    public static function updateRecoveryQuestion(array $p): never
+    {
+        $me = AuthMiddleware::user();
+        $questionId = Request::input('question_id');
+        $answer = PasswordRecovery::normalizeAnswer(Validator::clean(Request::input('answer')));
+        $currentPassword = (string) Request::input('current_password', '');
+        $errors = Validator::check([
+            'question_id' => $questionId,
+            'answer' => $answer,
+            'current_password' => $currentPassword,
+        ], [
+            'question_id' => 'required|int',
+            'answer' => 'required|min:3|max:72',
+            'current_password' => 'required',
+        ]);
+        if (!isset($errors['answer']) && strlen($answer) > 72) {
+            $errors['answer'] = 'Answer must be no more than 72 bytes.';
+        }
+        if (!isset($errors['question_id']) && !PasswordRecovery::validQuestionId($questionId)) {
+            $errors['question_id'] = 'Choose a valid recovery question.';
+        }
+        if (!isset($errors['current_password'])
+            && !password_verify($currentPassword, (string) User::passwordHash((int) $me['id']))) {
+            $errors['current_password'] = 'Current password is incorrect.';
+        }
+        if ($errors) Response::validation($errors);
+
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            PasswordRecovery::store((int) $me['id'], (int) $questionId, $answer);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
+
+        AuditLog::log((int) $me['id'], 'profile.recovery_question_update', 'user', (int) $me['id']);
+        Response::ok(['question_id' => (int) $questionId], 'Recovery question saved.');
+    }
+
     /** POST /api/profile/deactivate  (temporarily disable own account) */
     public static function deactivate(array $p): never
     {
@@ -82,6 +123,9 @@ class ProfileController
     private static function confirmPassword(): array
     {
         $me = AuthMiddleware::user();
+        if ($me['role'] === 'user') {
+            Response::error('Contact an administrator to deactivate or delete your account.', 403);
+        }
         $pw = (string) Request::input('password', '');
         if (!password_verify($pw, (string) User::passwordHash((int) $me['id']))) {
             Response::validation(['password' => 'Password is incorrect.']);

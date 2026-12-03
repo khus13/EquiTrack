@@ -1,9 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { IconChevronDown } from './Icons.jsx';
 
 export default function SelectControl({ value = '', options = [], placeholder = 'Select an option', onChange, className = '', containerClassName = '', ...a11y }) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [placement, setPlacement] = useState('below');
+  const [menuMaxHeight, setMenuMaxHeight] = useState(256);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   const listId = useId();
@@ -18,6 +20,27 @@ export default function SelectControl({ value = '', options = [], placeholder = 
     };
     document.addEventListener('pointerdown', closeOutside);
     return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const updatePosition = () => {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const gap = 8;
+      const below = Math.max(0, window.innerHeight - rect.bottom - gap);
+      const above = Math.max(0, rect.top - gap);
+      const nextPlacement = below >= 256 || below >= above ? 'below' : 'above';
+      setPlacement(nextPlacement);
+      setMenuMaxHeight(Math.min(256, nextPlacement === 'below' ? below : above));
+    };
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
   }, [open]);
 
   const choose = (option) => {
@@ -79,7 +102,8 @@ export default function SelectControl({ value = '', options = [], placeholder = 
         <div
           id={listId}
           role="listbox"
-          className="select-menu-scrollbar absolute left-0 right-0 z-50 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-surface-line bg-cream p-1.5 text-ink shadow-card"
+          style={{ maxHeight: `${menuMaxHeight}px` }}
+          className={`select-menu-scrollbar absolute left-0 right-0 z-50 overflow-y-auto rounded-2xl border border-surface-line bg-cream p-1.5 text-ink shadow-card ${placement === 'above' ? 'bottom-full mb-2' : 'top-full mt-2'}`}
         >
           {menuOptions.map((option, index) => {
             const isSelected = index === selectedIndex;

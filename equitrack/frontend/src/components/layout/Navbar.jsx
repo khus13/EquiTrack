@@ -24,7 +24,7 @@ export default function Navbar() {
 
   const doLogout = async () => { setMenu(false); setMobile(false); await logout(); navigate('/'); };
   const link = ({ isActive }) => `rounded-pill px-3 py-1.5 font-display font-semibold hover:text-accent ${isActive ? 'text-accent' : 'text-white'}`;
-  const reportFormPath = user && hasRole(user, 'admin') ? '/admin/reports/new' : '/reports/new';
+  const canFileReport = user?.role === 'user';
 
   return (
     <header className="sticky top-0 z-40 border-b border-surface-line bg-surface-nav shadow-sm">
@@ -39,8 +39,7 @@ export default function Navbar() {
             <>
               <NavLink to={homePathFor(user)} className={link}>Home</NavLink>
               <span aria-hidden="true" className="mx-1 h-6 border-l border-white/15" />
-              <NavLink to={reportFormPath} className={link}>File a report</NavLink>
-              <span aria-hidden="true" className="mx-1 h-6 border-l border-white/15" />
+              {canFileReport && <><NavLink to="/reports/new" className={link}>File a report</NavLink><span aria-hidden="true" className="mx-1 h-6 border-l border-white/15" /></>}
               {!hasRole(user, 'admin') && <NavLink to="/directory" className={link}>Directory</NavLink>}
               {!hasRole(user, 'admin') && <span aria-hidden="true" className="mx-1 h-6 border-l border-white/15" />}
               <NavLink to="/faqs" className={link}>FAQs</NavLink>
@@ -90,7 +89,7 @@ export default function Navbar() {
             {user ? (
               <>
                 <li><Link to={homePathFor(user)} onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2">Home</Link></li>
-                <li><NavLink to={reportFormPath} onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2 text-primary">File a report</NavLink></li>
+                {canFileReport && <li><NavLink to="/reports/new" onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2 text-primary">File a report</NavLink></li>}
                 <li><Link to={hasRole(user, 'admin') ? '/admin/reports' : '/reports'} onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2">{hasRole(user, 'admin') ? 'All reports' : 'My reports'}</Link></li>
                 {!hasRole(user, 'admin') && <li><Link to="/directory" onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2">Directory</Link></li>}
                 <li><Link to="/account" onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2">Profile info</Link></li>

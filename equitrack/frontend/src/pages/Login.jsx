@@ -127,6 +127,11 @@ export default function Login() {
               error={errors.password}
               required
             />
+            <div className="-mt-2 text-right">
+              <Link to="/forgot-password" className="text-small font-semibold text-primary-light underline underline-offset-4 hover:text-accent">
+                Forgot password?
+              </Link>
+            </div>
             <Button type="submit" size="lg" loading={busy} className="mt-2 w-full">
               Sign in
             </Button>

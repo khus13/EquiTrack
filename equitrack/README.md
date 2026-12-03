@@ -53,19 +53,9 @@ equitrack/
 
 ## Test accounts (seed data)
 
-| Role | E-mail | Password |
-|------|--------|----------|
-| Super Admin | `superadmin@usc.edu.ph` | `password123` |
-| Admin | `admin@usc.edu.ph` | `password123` |
-| User | `juan@usc.edu.ph` | `password123` |
-| User | `alex.demo@example.test` | `password123` |
-| User | `sam.demo@example.test` | `password123` |
-| User | `riley.demo@example.test` | `password123` |
-| User | `casey.demo@example.test` | `password123` |
-| User | `jordan.demo@example.test` | `password123` |
+## Accounts
 
-> **Delete or change these before going live.** Create real accounts with
-> `php backend/scripts/create_user.php super_admin you@usc.edu.ph "StrongPass123" First Last`.
+Demo accounts exist only in local test databases. After importing schema.sql on a server, change every seeded password immediately or delete the demo accounts.
 
 ## Setup on XAMPP / WAMP (development)
 
@@ -111,7 +101,7 @@ and `RewriteBase /equitrack/` at the top of `.htaccess`.
 1. `npm run build`, upload `frontend/dist/*` + `.htaccess` + `backend/` + `database/` (database folder is blocked from the web).
 2. Create the MySQL database in the hosting panel and import `schema.sql` in phpMyAdmin
    (remove the `CREATE DATABASE` / `USE` lines at the top if the panel pre-creates the DB for you).
-3. On the server create `backend/.env`: `APP_ENV=production`, `APP_DEBUG=false`, and the DB credentials.
+3. On the server create `backend/.env`: `APP_ENV=production`, `APP_DEBUG=false`, DB credentials, and the frontend URL.
 4. Make `backend/uploads/reports` writable (`chmod 775`).
 5. Serve over **HTTPS** (the session cookie is automatically marked `Secure`).
 6. Log in, **delete the demo accounts**.
@@ -133,6 +123,10 @@ migration → copy old photos into `backend/uploads/reports/`).
 
 Frontend (optional) `frontend/.env`: `VITE_API_BASE` – only if the API is on another address.
 
+Existing databases must run `database/migrations/20261204_password_recovery_questions.sql` once. New databases get the
+password recovery question table from `database/schema.sql`. New accounts set a recovery question during registration;
+existing users should set or update one under Account → Password & security before they need password recovery.
+
 ## API overview
 
 All replies: `{ "success": true|false, "message": "...", "data": ... }`. Lists return
@@ -145,8 +139,8 @@ Every write request must send the header `X-CSRF-Token` (get it from `GET /api/a
 
 | Area | Endpoint | Who |
 |------|----------|-----|
-| Auth | `GET /auth/me` · `POST /auth/register` · `POST /auth/login` · `POST /auth/logout` | public |
-| Account | `PATCH /profile` · `PATCH /profile/password` · `POST /profile/deactivate` · `DELETE /profile` | signed in |
+| Auth | `GET /auth/me` · `POST /auth/register` · `POST /auth/login` · `POST /auth/forgot-password` · `POST /auth/logout` | public |
+| Account | `PATCH /profile` · `PATCH /profile/password` · `PUT /profile/recovery-question` · `POST /profile/deactivate` · `DELETE /profile` | signed in; self-deactivation/deletion limited to admins |
 | Reports | `GET /reports` (users: own only) · `POST /reports` (multipart) · `GET /reports/{id}` · `DELETE /reports/{id}` | signed in |
 |  | `GET /public-reports/{id}` · `GET /public-report-images/{id}?report_id={id}` | public-safe summary and linked photos |
 |  | `PATCH /reports/{id}/status` · `GET /report-images/{id}` | admin / owner |
@@ -168,7 +162,8 @@ login · CSRF token on every write · role checks on the server for every route 
 users can only read their own full report details and photos · public report summaries omit reporter identity,
 description, remarks and history; public photo access is constrained to its report · uploads: size + real MIME type +
 image check, random file names, stored outside public access · CORS allow-list ·
-login throttling (10 failures / 15 min / IP) · audit log of important actions · last Super Admin cannot be
+login throttling (10 failures / 15 min / IP) · password recovery answers are hashed and attempts are limited per IP;
+audit log of important actions · last Super Admin cannot be
 removed · security headers (`nosniff`, `X-Frame-Options`).
 
 ## Testing
@@ -182,6 +177,7 @@ Run it before submitting changes.
 
 - [ ] Register with a bad e-mail / short password → inline errors; valid data → logged in as *User*
 - [ ] Login with wrong password → error; correct → lands on the role's home page
+- [ ] Set a recovery question during registration (or under Account → Password & security); use it to recover the password
 - [ ] Visit `/admin` as User → *Unauthorized*; visit `/dashboard` logged out → redirected to login
 - [ ] Submit report: empty form shows errors; GIF or >2 MB image rejected; valid report + photo → appears in *My reports*
 - [ ] Campus filters Building suggestions; new Building/Room names are saved under the selected parents
@@ -192,9 +188,8 @@ Run it before submitting changes.
 - [ ] Report detail: *Start work* → *Mark as solved* with remarks; timeline updates; user sees the remarks
 - [ ] Super Admin: create / edit / deactivate / delete a user; the only Super Admin cannot be deleted
 - [ ] Reference data: add campus → building → room; deleting a campus in use shows an error
-- [ ] Directory management: add, edit, delete equipment
 - [ ] Audit logs show login, report and user actions; filters work
-- [ ] Statistics page loads; Account → change password, deactivate, delete
+- [ ] Statistics page loads; Account → change password
 - [ ] Phone width (≈390 px): no sideways scrolling, menu opens, tables scroll inside their box
 - [ ] Keyboard only: Tab reaches everything, focus ring visible, modals close with Esc
 
