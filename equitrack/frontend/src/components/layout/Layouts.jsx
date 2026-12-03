@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar.jsx';
 import Footer from './Footer.jsx';
 import Sidebar from './Sidebar.jsx';
@@ -21,6 +21,7 @@ export function AppLayout() {
 /** Account pages (screenshots): sidebar with Back / Account / My Reports. */
 export function AccountLayout() {
   const { user } = useAuth();
+  const isSecurityPage = useLocation().pathname === '/account/security';
   if (hasRole(user, 'admin')) return <StaffLayout />;
   const sections = [
     { items: [
@@ -29,7 +30,7 @@ export function AccountLayout() {
     ] },
     { items: [{ to: '/reports', label: hasRole(user, 'admin') ? 'All reports' : 'My reports', icon: IconClipboard, end: true }] },
   ];
-  return <PanelShell sidebar={<Sidebar sections={sections} backTo="/dashboard" />} />;
+  return <PanelShell sidebar={<Sidebar sections={sections} backTo="/dashboard" showHome={!isSecurityPage} />} />;
 }
 
 /** Admin + Super Admin panel: sidebar content depends on the role. */
