@@ -123,8 +123,9 @@ migration → copy old photos into `backend/uploads/reports/`).
 
 Frontend (optional) `frontend/.env`: `VITE_API_BASE` – only if the API is on another address.
 
-Existing databases must run `database/migrations/20261204_password_recovery_questions.sql` once. New databases get the
-password recovery question table from `database/schema.sql`. New accounts set a recovery question during registration;
+Existing databases must run `database/migrations/20261204_password_recovery_questions.sql` and
+`database/migrations/20261204_report_generated_equipment.sql` once. New databases get the password recovery question
+table and report-generated equipment tracking from `database/schema.sql`. New accounts set a recovery question during registration;
 existing users should set or update one under Account → Password & security before they need password recovery.
 
 ## API overview

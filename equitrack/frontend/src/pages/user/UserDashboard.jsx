@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useApi } from '../../hooks/useApi.js';
 import { Link } from 'react-router-dom';
-import { api } from '../../lib/api.js';
+import { api, notifyReportDeleted } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { StatCard, PageHeader } from '../../components/ui/Data.jsx';
@@ -21,6 +21,7 @@ export default function UserDashboard() {
     setDeleting(true);
     try {
       await api.del(`/reports/${toDelete.id}`);
+      notifyReportDeleted();
       toast.success('Report deleted.');
       setToDelete(null);
       reload();

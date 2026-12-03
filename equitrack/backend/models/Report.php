@@ -289,11 +289,21 @@ class Report
     /** Delete a report and its photo files. */
     public static function delete(int $id): void
     {
-        $equipmentId = Database::value('SELECT equipment_id FROM reports WHERE id = ?', [$id]);
-        $files = Database::all('SELECT file_path FROM report_images WHERE report_id = ?', [$id]);
-        Database::run('DELETE FROM reports WHERE id = ?', [$id]);     // images + history go too (ON DELETE CASCADE)
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $equipmentId = Database::value('SELECT equipment_id FROM reports WHERE id = ?', [$id]);
+            $files = Database::all('SELECT file_path FROM report_images WHERE report_id = ?', [$id]);
+            Database::run('DELETE FROM reports WHERE id = ?', [$id]);     // images + history go too (ON DELETE CASCADE)
+            if (!$equipmentId || !Equipment::deleteGeneratedIfUnused((int) $equipmentId)) {
+                Equipment::syncStatus($equipmentId ? (int) $equipmentId : null);
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
         foreach ($files as $f) Uploader::delete($f['file_path']);
-        Equipment::syncStatus($equipmentId ? (int) $equipmentId : null);
     }
 
     public static function image(int $imageId): ?array

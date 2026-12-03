@@ -188,6 +188,7 @@ CREATE TABLE `equipment` (
   `room_id` int(10) UNSIGNED NOT NULL,
   `status` enum('operational','needs_repair','under_repair','retired') NOT NULL DEFAULT 'operational',
   `description` text DEFAULT NULL,
+  `is_report_generated` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

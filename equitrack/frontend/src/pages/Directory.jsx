@@ -53,14 +53,16 @@ export default function Directory() {
   useEffect(() => {
     const refresh = () => reload();
     const onMessage = (event) => {
-      if (event.data?.type === 'report-submitted') refresh();
+      if (event.data?.type === 'report-submitted' || event.data?.type === 'report-deleted') refresh();
     };
     window.addEventListener('equitrack:report-submitted', refresh);
+    window.addEventListener('equitrack:report-deleted', refresh);
     window.addEventListener('focus', refresh);
     const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('equitrack-updates') : null;
     if (channel) channel.addEventListener('message', onMessage);
     return () => {
       window.removeEventListener('equitrack:report-submitted', refresh);
+      window.removeEventListener('equitrack:report-deleted', refresh);
       window.removeEventListener('focus', refresh);
       channel?.removeEventListener('message', onMessage);
       channel?.close();

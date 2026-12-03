@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../../hooks/useApi.js';
 import { useListQuery, useSearchBox } from '../../hooks/useListQuery.js';
-import { api, imageUrl } from '../../lib/api.js';
+import { api, imageUrl, notifyReportDeleted } from '../../lib/api.js';
 import { useMeta } from '../../context/MetaContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { PageHeader, SearchFilterBar, FilterSelect, DataTable, Pagination } from '../../components/ui/Data.jsx';
@@ -32,6 +32,7 @@ export default function ManageReports() {
     setDeleting(true);
     try {
       await api.del(`/reports/${toDelete.id}`);
+      notifyReportDeleted();
       toast.success('Report deleted.');
       setToDelete(null);
       if (data?.items.length === 1 && query.page > 1) setQuery({ page: query.page - 1 });

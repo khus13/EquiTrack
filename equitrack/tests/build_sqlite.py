@@ -8,7 +8,7 @@ usage: python3 tests/build_sqlite.py /path/to/output.db
 import re, sqlite3, sys, os
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sql = open(os.path.join(root, "database", "equitrack_v2.sql"), encoding="utf-8").read()
+sql = open(os.path.join(root, "database", "schema.sql"), encoding="utf-8").read()
 
 sql = re.sub(r"CREATE DATABASE[^;]*;", "", sql)
 sql = re.sub(r"^USE [^;]*;", "", sql, flags=re.M)

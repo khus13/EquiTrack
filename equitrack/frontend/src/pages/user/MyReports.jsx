@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useApi } from '../../hooks/useApi.js';
 import { useListQuery, useSearchBox } from '../../hooks/useListQuery.js';
-import { api } from '../../lib/api.js';
+import { api, notifyReportDeleted } from '../../lib/api.js';
 import { PAGE_SIZE } from '../../lib/constants.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -36,6 +36,7 @@ export default function MyReports() {
     setDeleting(true);
     try {
       await api.del(`/reports/${toDelete.id}`);
+      notifyReportDeleted();
       toast.success('Report deleted.');
       setToDelete(null);
       if (data?.items.length === 1 && query.page > 1) setQuery({ page: query.page - 1 });

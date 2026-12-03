@@ -238,19 +238,26 @@ try:
     check("another user cannot edit report -> 403", r.status_code == 403)
     stored = os.listdir(os.path.join(ROOT, "backend", "uploads", "reports"))
     check("stored under random name (no user file name)", any(f.endswith(".png") and len(f) == 36 for f in stored) and not any("x.png" in f for f in stored), str(stored))
-    r, j = user.call("POST", "/reports", data=dict(base, item_name="No photo item"))
+    no_photo_report = dict(matching_report, item_name="No photo item")
+    r, j = user.call("POST", "/reports", data=no_photo_report)
     check("photo is optional -> 201", r.status_code == 201 and j["data"]["images"] == [])
     check("unmatched report automatically creates a directory item",
           j["data"]["equipment_id"] is not None, str(j["data"]))
+    no_photo_equipment_id = j["data"]["equipment_id"]
+    r, second_no_photo = user.call("POST", "/reports", data=no_photo_report)
+    second_no_photo_id = second_no_photo["data"]["id"]
+    check("second report reuses the generated directory item",
+          r.status_code == 201 and second_no_photo["data"]["equipment_id"] == no_photo_equipment_id,
+          str(second_no_photo["data"]))
     r, directory = user.call("GET", "/equipment", params={"q": "No photo item"})
     check("new report item is immediately listed in the directory",
           r.status_code == 200 and directory["data"]["pagination"]["total"] == 1
-          and directory["data"]["items"][0]["id"] == j["data"]["equipment_id"]
-          and directory["data"]["items"][0]["open_reports"] == 1,
+          and directory["data"]["items"][0]["id"] == no_photo_equipment_id
+          and directory["data"]["items"][0]["open_reports"] == 2,
           str(directory["data"]))
     r, directory = user.call("GET", "/equipment", params={"per_page": 10})
     check("newly updated equipment appears on the first directory page",
-          r.status_code == 200 and directory["data"]["items"][0]["id"] == j["data"]["equipment_id"],
+          r.status_code == 200 and directory["data"]["items"][0]["id"] == no_photo_equipment_id,
           str(directory["data"]["items"][:1]))
     nophoto_id = j["data"]["id"]
     r = user.s.get(BASE + f"/report-images/{img_id}")
@@ -329,8 +336,23 @@ try:
     check("user sees admin remarks + solved status", j["data"]["status"] == "Solved" and j["data"]["remarks"])
     r, j = user.call("DELETE", f"/reports/{nophoto_id}")
     check("owner deletes own Pending report", r.status_code == 200)
+    r, directory = user.call("GET", "/equipment", params={"q": "No photo item"})
+    check("generated equipment stays while another report references it",
+          r.status_code == 200 and directory["data"]["pagination"]["total"] == 1
+          and directory["data"]["items"][0]["latest_report_id"] == second_no_photo_id,
+          str(directory["data"]))
+    r, j = user.call("DELETE", f"/reports/{second_no_photo_id}")
+    check("deleting the last linked report removes generated equipment", r.status_code == 200)
+    r, directory = user.call("GET", "/equipment", params={"q": "No photo item"})
+    check("deleted report item no longer appears in the directory",
+          r.status_code == 200 and directory["data"]["pagination"]["total"] == 0,
+          str(directory["data"]["pagination"]))
     r, j = user.call("DELETE", "/reports/1")
     check("owner can delete own Solved report", r.status_code == 200)
+    r, existing_equipment = user.call("GET", "/equipment/1")
+    check("deleting a report preserves pre-existing equipment",
+          r.status_code == 200 and existing_equipment["data"]["id"] == 1,
+          str(existing_equipment))
     r, j = reg.call("DELETE", "/reports/2")
     check("stranger cannot delete -> 403", r.status_code == 403)
     r, j = admin.call("PATCH", "/reports/2/status", {"status": "In Progress", "remarks": "Started repair"})
