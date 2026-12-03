@@ -306,6 +306,14 @@ class Report
         foreach ($files as $f) Uploader::delete($f['file_path']);
     }
 
+    public static function deleteForUser(int $userId): void
+    {
+        $reports = Database::all('SELECT id FROM reports WHERE user_id = ? ORDER BY id', [$userId]);
+        foreach ($reports as $report) {
+            self::delete((int) $report['id']);
+        }
+    }
+
     public static function image(int $imageId): ?array
     {
         return Database::one(

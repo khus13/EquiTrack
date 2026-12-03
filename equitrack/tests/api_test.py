@@ -387,15 +387,28 @@ try:
     r, j = admin.call("POST", "/users", {"first_name": "A", "last_name": "B", "email": "ab@usc.edu.ph", "password": "Strong123", "role": "user"})
     check("admin cannot create users -> 403", r.status_code == 403)
 
-    r, j = Client().call("POST", "/auth/register", {"first_name": "Temp", "last_name": "Person", "email": "temp@usc.edu.ph", "question_id": 2, "answer": "Bailey", "password": "abc12345", "confirm_password": "abc12345"})
+    temp = Client()
+    r, j = temp.call("POST", "/auth/register", {"first_name": "Temp", "last_name": "Person", "email": "temp@usc.edu.ph", "question_id": 2, "answer": "Bailey", "password": "abc12345", "confirm_password": "abc12345"})
     vid = j["data"]["user"]["id"]
+    r, temp_report = temp.call("POST", "/reports", data=no_photo_report)
+    temp_report_id = temp_report["data"]["id"]
+    check("new user can file a report before deactivation", r.status_code == 201)
+    r, second_temp_report = temp.call("POST", "/reports", data=no_photo_report)
+    second_temp_report_id = second_temp_report["data"]["id"]
+    check("user files another report before deactivation", r.status_code == 201)
     r, j = admin.call("PUT", f"/users/{vid}", {"first_name": "Temp", "last_name": "Edited", "email": "temp@usc.edu.ph", "role": "super_admin", "status": "active"})
     check("admin can edit a user but the role cannot change",
           r.status_code == 200 and j["data"]["last_name"] == "Edited" and j["data"]["role"] == "user", str(j))
     r, j = admin.call("PATCH", f"/users/{vid}/status", {"status": "inactive"})
     check("admin can deactivate a user", r.status_code == 200 and j["data"]["status"] == "inactive")
+    r, j = admin.call("PATCH", f"/reports/{temp_report_id}", json_body=dict(no_photo_report, item_name="Retained after deactivation"))
+    check("admin can modify a deactivated user's report", r.status_code == 200 and j["data"]["item_name"] == "Retained after deactivation", str(j))
+    r, j = admin.call("DELETE", f"/reports/{second_temp_report_id}")
+    check("admin can delete a deactivated user's report", r.status_code == 200)
     r, j = admin.call("DELETE", f"/users/{vid}")
     check("admin can delete a user", r.status_code == 200)
+    r, j = anon.call("GET", f"/public-reports/{temp_report_id}")
+    check("deleting an account removes its remaining reports", r.status_code == 404)
     r, j = admin.call("GET", "/audit-logs")
     check("admin cannot read audit logs -> 403", r.status_code == 403)
     r, j = admin.call("POST", "/profile/deactivate", {"password": "password123"})

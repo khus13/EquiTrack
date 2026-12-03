@@ -108,10 +108,7 @@ class ProfileController
     {
         $me = self::confirmPassword();
         self::guardLastSuperAdmin($me);
-        // remove photo files first, then the rows (reports are deleted by ON DELETE CASCADE)
-        foreach (Database::all('SELECT i.file_path FROM report_images i JOIN reports r ON r.id = i.report_id WHERE r.user_id = ?', [$me['id']]) as $f) {
-            Uploader::delete($f['file_path']);
-        }
+        Report::deleteForUser((int) $me['id']);
         AuditLog::log((int) $me['id'], 'profile.delete', 'user', (int) $me['id'], ['email' => $me['email']]);
         User::delete((int) $me['id']);
         $_SESSION = [];
