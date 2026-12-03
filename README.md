@@ -1,13 +1,9 @@
-# EquiTrack v2
+# EquiTrack
 
-Digital tracking system for institutional equipment and infrastructure, built for the
-University of San Carlos – Talamban Campus (Cebu). Students and staff **report damaged
+EquiTrack is a digital tracking system for institutional equipment and infrastructure, built for the
+University of San Carlos – Talamban Campus, an educational institution located in Cebu, Philippines. Students and staff **report damaged
 equipment**, maintenance staff **repair and close reports**, and a Super Admin **manages
 users, reference data, the equipment directory and audit logs**.
-
-This version extends the original EquiTrack project (same branding, campus buildings and demo
-data) with roles, a normalized database, CSRF protection, audit logs, a Tailwind design system
-and the PHP backend reorganised into `config / models / controllers / middleware / api`.
 
 ## Stack
 
@@ -69,37 +65,40 @@ and the PHP backend reorganised into `config / models / controllers / middleware
 
 ## User Interface
 
+| Website UI Screenshots |
+| :---: |
 | **Home Page** |
-|:---:|
-| <img width="1917" height="908" alt="Home Page" src="https://github.com/user-attachments/assets/117a604f-cda0-468c-8cf8-c6d201d084c5" /> |
+| <img width="1446" height="741" alt="Home Page" src="https://github.com/user-attachments/assets/e5a2bc30-d2bf-48e1-9f29-7d624e099f28" /> |
 | **Log In** |
-| <img width="1917" height="911" alt="Log In" src="https://github.com/user-attachments/assets/c0c82638-4607-4fe9-991a-394e65dae09e" /> |
-| **Sign In** |
-| <img width="1917" height="910" alt="Screenshot 2026-12-01 214241" src="https://github.com/user-attachments/assets/eec16b04-90bd-4717-a114-b4c27a8e3d55" /> |
+| <img width="1446" height="735" alt="Log In" src="https://github.com/user-attachments/assets/4d66d532-3cc7-4144-b044-a2ad63658cee" /> |
+| **Sign Up** |
+| <img width="1439" height="734" alt="Sign Up" src="https://github.com/user-attachments/assets/edfd633b-9dd0-461d-8192-1e87a7cb3fca" /> |
 | **Dashboard** |
-| <img width="1917" height="912" alt="Screenshot 2026-11-19 002729" src="https://github.com/user-attachments/assets/1838a0f2-5405-42d2-ad8f-746840ea53e1" /> |
+| <img width="1450" height="737" alt="Dashboard" src="https://github.com/user-attachments/assets/1eb45a25-dc42-4a31-b77e-26fcddcd0f42" /> |
 | **My Reports** |
-| <img width="1917" height="907" alt="Screenshot 2026-11-19 002719" src="https://github.com/user-attachments/assets/36a9635e-3bc4-4f71-b581-346a1ca73ca6" /> | \
+| <img width="1457" height="741" alt="My Reports" src="https://github.com/user-attachments/assets/cbfb97de-1c27-4aa5-a355-913ea9c82dff" /> |
 | **File A Report** |
-| <img width="1917" height="911" alt="Screenshot 2026-11-19 002355" src="https://github.com/user-attachments/assets/8e00b597-f84c-49e7-8d73-55e8a3e56d2c" /> <img width="1917" height="911" alt="Screenshot 2026-11-19 002403" src="https://github.com/user-attachments/assets/a315038c-b3da-4c17-9459-f466c1698c41" /> |
+| <img width="1438" height="733" alt="File a Report 1" src="https://github.com/user-attachments/assets/c53e3acf-97be-447f-8c25-1e9c2e8a70b4" /><br><br>
+<img width="1433" height="732" alt="File a Report 2" src="https://github.com/user-attachments/assets/caa8b481-87e4-446f-ba4b-4bbdb73988ac" /> |
 | **View Own Report** |
-| <img width="1917" height="910" alt="Screenshot 2026-11-19 002423" src="https://github.com/user-attachments/assets/23a648b6-3a54-4249-8253-a94aec81e0ea" /> <img width="1917" height="910" alt="Screenshot 2026-11-19 002431" src="https://github.com/user-attachments/assets/374eb4a5-9dab-4a05-b50c-bd4298016b83" /> |
+| <img width="1267" height="740" alt="View Own Report 1" src="https://github.com/user-attachments/assets/dc33637f-0b1c-451b-8a71-9992e531c0d5" /><br><br>
+<img width="1230" height="739" alt="View Own Report 2" src="https://github.com/user-attachments/assets/fa06a586-d1e4-4f0f-8bb1-6094f217995b" /> |
 | **Edit Own Report** |
-| <img width="1004" height="864" alt="Screenshot 2026-11-19 002442" src="https://github.com/user-attachments/assets/4a5baef3-67ff-4ae9-a986-0e981ed9b9e1" /> <img width="980" height="835" alt="Screenshot 2026-11-19 002500" src="https://github.com/user-attachments/assets/bbbe8f10-6f97-49f8-a146-68a5ed3c4c96" /> | 
+| <img width="857" height="736" alt="Edit Own Report" src="https://github.com/user-attachments/assets/a1b51732-b435-4910-b421-e765298c8c32" /> |
 | **Report Directory** |
-| <img width="1917" height="910" alt="Screenshot 2026-11-19 002519" src="https://github.com/user-attachments/assets/1dfa9ace-29d0-4814-9e67-10b2935efe7e" /> |
+| <img width="1436" height="735" alt="Report Directory" src="https://github.com/user-attachments/assets/1d01eb90-1b32-49e8-a12c-7172125a365a" /> |
 | **FAQ Page** |
-| <img width="1917" height="912" alt="Screenshot 2026-11-19 002703" src="https://github.com/user-attachments/assets/d2600a62-6dbf-417f-abe4-6dffe3e32bf7" /> |
+| <img width="1443" height="738" alt="FAQ" src="https://github.com/user-attachments/assets/97889d60-c0ff-49f3-8e74-f76d2c6a04bf" /> |
 | **Profile Dropdown Menu** |
-| <img width="331" height="490" alt="Screenshot 2026-11-19 002710" src="https://github.com/user-attachments/assets/03486e25-1ca4-44c2-b06e-272f05aebe00" /> |
+| <img width="255" height="348" alt="Profile Dropdown" src="https://github.com/user-attachments/assets/a495dada-4db0-4738-91f2-9da498994c31" /> |
 | **Profile Info** |
-| <img width="1917" height="912" alt="Screenshot 2026-11-19 002737" src="https://github.com/user-attachments/assets/5f52c612-5851-482e-8242-de4ba5535e1c" /> |
+| <img width="1140" height="731" alt="Profile Info" src="https://github.com/user-attachments/assets/9ae9cd5c-552e-4313-80ce-b90eb8ca4169" /> |
 | **Password & Security** |
-| <img width="1917" height="911" alt="Screenshot 2026-11-19 002750" src="https://github.com/user-attachments/assets/3267f838-a87e-431e-8a6a-41ca503b91c7" /> |
+| <img width="1203" height="734" alt="Password & Security" src="https://github.com/user-attachments/assets/765686ac-2ff2-44be-9c94-8edda5c6d4ce" /> |
 | **Change Password** |
-| <img width="756" height="607" alt="Screenshot 2026-11-19 002757" src="https://github.com/user-attachments/assets/4bbfa892-ad8b-4074-b80d-4cea01e0cc6f" /> |
+| <img width="1454" height="728" alt="Change Password" src="https://github.com/user-attachments/assets/2e8f8b43-942a-4498-b04d-29c554857de8" /> |
 
-## Folder structure
+## Folder Structure
 
 ```
 equitrack/                                     # Repository root
@@ -160,17 +159,15 @@ equitrack/                                     # Repository root
 │       ├── tailwind.config.js                                  #  Design tokens
 │       └── postcss.config.js                                  # PostCSS setup for Tailwind
 └── tests/                                      # Automated API tests (Python, SQLite test database)
-          ├── api_test.py                            # End-to-end API tests
-          └──  build_sqlite.py                     # Converts schema.sql into a SQLite test database
+        ├── api_test.py                            # End-to-end API tests
+        └──  build_sqlite.py                     # Converts schema.sql into a SQLite test database
 
 ```
 
-## Test accounts (seed data)
+## Accounts
 
 | Role | E-mail | Password |
 |------|--------|----------|
-| Super Admin | `superadmin@usc.edu.ph` | `password123` |
-| Admin | `admin@usc.edu.ph` | `password123` |
 | User | `juan@usc.edu.ph` | `password123` |
 
 > **Delete or change these before going live.** Create real accounts with
@@ -318,25 +315,6 @@ removed · security headers (`nosniff`, `X-Frame-Options`).
 status workflow, audit log, CORS). Requires Python 3 + `pip install requests` and PHP with `pdo_sqlite`.
 Run it before submitting changes.
 
-**Manual checklist**
-
-- [ ] Register with a bad e-mail / short password → inline errors; valid data → logged in as *User*
-- [ ] Login with wrong password → error; correct → lands on the role's home page
-- [ ] Visit `/admin` as User → *Unauthorized*; visit `/dashboard` logged out → redirected to login
-- [ ] Submit report: empty form shows errors; GIF or >2 MB image rejected; valid report + photo → appears in *My reports*
-- [ ] Campus → Building → Room dropdowns filter each other
-- [ ] *My reports*: search, status filter, pagination, delete a **Pending** report
-- [ ] Directory: filter by category / campus / building / type, keyword search, pagination, “Report a problem” pre-fills the form
-- [ ] Admin dashboard counts match the table; “To repair” shows Urgent first
-- [ ] Manage reports: search, filter, sort by priority/status/date, pagination
-- [ ] Report detail: *Start work* → *Mark as solved* with remarks; timeline updates; user sees the remarks
-- [ ] Super Admin: create / edit / deactivate / delete a user; the only Super Admin cannot be deleted
-- [ ] Reference data: add campus → building → room; deleting a campus in use shows an error
-- [ ] Directory management: add, edit, delete equipment
-- [ ] Audit logs show login, report and user actions; filters work
-- [ ] Statistics page loads; Account → change password, deactivate, delete
-- [ ] Phone width (≈390 px): no sideways scrolling, menu opens, tables scroll inside their box
-- [ ] Keyboard only: Tab reaches everything, focus ring visible, modals close with Esc
 
 ## Troubleshooting
 
@@ -355,6 +333,6 @@ Original EquiTrack created for CIS 2102 (Web Development II), University of San 
 | Member Name | Role | Github |
 |-------------|------|--------|
 | Nathan Braxton Candelario H. Ares | Documentation & UX/UI Designer | <https://github.com/orangegivesmeknowledge-lab> |
-| Khugo Sebastian E. Auditor | UI/UX Designer and CI/CD Developer | <https://github.com/khus13> |
+| Khugo Sebastian E. Auditor | UI/UX Designer and CI/CD Manager | <https://github.com/khus13> |
 | Enoch T. Matugas | API Integration & Testing | <https://github.com/Herondonor> |
 | Andrea Keisha L. To Chip | Project Manager & Database Architect | <https://github.com/ShadowZarina> |
