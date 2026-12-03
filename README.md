@@ -1,7 +1,7 @@
 # EquiTrack
 
 EquiTrack is a digital tracking system for institutional equipment and infrastructure, built for the
-University of San Carlos – Talamban Campus (Cebu). Students and staff **report damaged
+University of San Carlos – Talamban Campus, an educational institution located in Cebu, Philippines. Students and staff **report damaged
 equipment**, maintenance staff **repair and close reports**, and a Super Admin **manages
 users, reference data, the equipment directory and audit logs**.
 
@@ -63,7 +63,7 @@ users, reference data, the equipment directory and audit logs**.
 - Toast notifications and error handling.
 - Dynamic campus, building, and room selection.
 
-## User Interface
+## User Interface **UPDATE**
 
 | **Home Page** |
 |:---:|
@@ -332,6 +332,6 @@ Original EquiTrack created for CIS 2102 (Web Development II), University of San 
 | Member Name | Role | Github |
 |-------------|------|--------|
 | Nathan Braxton Candelario H. Ares | Documentation & UX/UI Designer | <https://github.com/orangegivesmeknowledge-lab> |
-| Khugo Sebastian E. Auditor | UI/UX Designer and CI/CD Developer | <https://github.com/khus13> |
+| Khugo Sebastian E. Auditor | UI/UX Designer and CI/CD Manager | <https://github.com/khus13> |
 | Enoch T. Matugas | API Integration & Testing | <https://github.com/Herondonor> |
 | Andrea Keisha L. To Chip | Project Manager & Database Architect | <https://github.com/ShadowZarina> |
