@@ -1,13 +1,9 @@
-# EquiTrack v2
+# EquiTrack
 
-Digital tracking system for institutional equipment and infrastructure, built for the
+EquiTrack is a digital tracking system for institutional equipment and infrastructure, built for the
 University of San Carlos – Talamban Campus (Cebu). Students and staff **report damaged
 equipment**, maintenance staff **repair and close reports**, and a Super Admin **manages
 users, reference data, the equipment directory and audit logs**.
-
-This version extends the original EquiTrack project (same branding, campus buildings and demo
-data) with roles, a normalized database, CSRF protection, audit logs, a Tailwind design system
-and the PHP backend reorganised into `config / models / controllers / middleware / api`.
 
 ## Stack
 
@@ -160,8 +156,8 @@ equitrack/                                     # Repository root
 │       ├── tailwind.config.js                                  #  Design tokens
 │       └── postcss.config.js                                  # PostCSS setup for Tailwind
 └── tests/                                      # Automated API tests (Python, SQLite test database)
-          ├── api_test.py                            # End-to-end API tests
-          └──  build_sqlite.py                     # Converts schema.sql into a SQLite test database
+        ├── api_test.py                            # End-to-end API tests
+        └──  build_sqlite.py                     # Converts schema.sql into a SQLite test database
 
 ```
 
@@ -318,25 +314,6 @@ removed · security headers (`nosniff`, `X-Frame-Options`).
 status workflow, audit log, CORS). Requires Python 3 + `pip install requests` and PHP with `pdo_sqlite`.
 Run it before submitting changes.
 
-**Manual checklist**
-
-- [ ] Register with a bad e-mail / short password → inline errors; valid data → logged in as *User*
-- [ ] Login with wrong password → error; correct → lands on the role's home page
-- [ ] Visit `/admin` as User → *Unauthorized*; visit `/dashboard` logged out → redirected to login
-- [ ] Submit report: empty form shows errors; GIF or >2 MB image rejected; valid report + photo → appears in *My reports*
-- [ ] Campus → Building → Room dropdowns filter each other
-- [ ] *My reports*: search, status filter, pagination, delete a **Pending** report
-- [ ] Directory: filter by category / campus / building / type, keyword search, pagination, “Report a problem” pre-fills the form
-- [ ] Admin dashboard counts match the table; “To repair” shows Urgent first
-- [ ] Manage reports: search, filter, sort by priority/status/date, pagination
-- [ ] Report detail: *Start work* → *Mark as solved* with remarks; timeline updates; user sees the remarks
-- [ ] Super Admin: create / edit / deactivate / delete a user; the only Super Admin cannot be deleted
-- [ ] Reference data: add campus → building → room; deleting a campus in use shows an error
-- [ ] Directory management: add, edit, delete equipment
-- [ ] Audit logs show login, report and user actions; filters work
-- [ ] Statistics page loads; Account → change password, deactivate, delete
-- [ ] Phone width (≈390 px): no sideways scrolling, menu opens, tables scroll inside their box
-- [ ] Keyboard only: Tab reaches everything, focus ring visible, modals close with Esc
 
 ## Troubleshooting
 
