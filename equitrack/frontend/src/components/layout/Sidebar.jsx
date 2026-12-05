@@ -22,6 +22,7 @@ export default function Sidebar({ sections, backTo, showLogo = true, showHome = 
 
   const content = (
     <div className="flex h-full flex-col gap-6 px-4 py-5">
+      {showLogo && <div className="border-b border-surface-line pb-4"><Logo className="h-8" /></div>}
       {showHome && <Link to={homePathFor(user)} aria-label="Home" title="Home" className="flex h-10 w-10 items-center justify-center rounded-xl text-white hover:bg-white/10 hover:text-accent">
         <IconHome className="h-5 w-5" />
       </Link>}
@@ -37,7 +38,6 @@ export default function Sidebar({ sections, backTo, showLogo = true, showHome = 
           </div>
         </div>
       )}
-      {showLogo && <div className="border-b border-white/80 pb-5"><Logo className="h-10" /></div>}
       <nav aria-label="Section" className="flex-1 space-y-5 overflow-y-auto">
         {sections.map((s, i) => (
           <div key={i}>

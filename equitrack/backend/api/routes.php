@@ -14,6 +14,7 @@ function registerRoutes(Router $r): void
     $r->add('GET',  '/auth/csrf',     [AuthController::class, 'csrf']);
     $r->add('POST', '/auth/register', [AuthController::class, 'register']);
     $r->add('POST', '/auth/login',    [AuthController::class, 'login']);
+    $r->add('POST', '/auth/forgot-password', [AuthController::class, 'forgotPassword']);
     $r->add('POST', '/auth/logout',   [AuthController::class, 'logout']);
 
     // ---------- Public numbers for the landing page ----------
@@ -22,6 +23,7 @@ function registerRoutes(Router $r): void
     // ---------- My account ----------
     $r->add('PATCH',  '/profile',            [ProfileController::class, 'update'],         ['auth']);
     $r->add('PATCH',  '/profile/password',   [ProfileController::class, 'changePassword'], ['auth']);
+    $r->add('PUT',    '/profile/recovery-question', [ProfileController::class, 'updateRecoveryQuestion'], ['auth']);
     $r->add('POST',   '/profile/deactivate', [ProfileController::class, 'deactivate'],     ['auth']);
     $r->add('DELETE', '/profile',            [ProfileController::class, 'destroy'],        ['auth']);
 
@@ -44,7 +46,7 @@ function registerRoutes(Router $r): void
     $r->add('GET',    '/public-reports/{id}',       [ReportController::class, 'publicSummary']);
     $r->add('GET',    '/public-report-images/{id}', [FileController::class, 'publicReportImage']);
     $r->add('GET',    '/reports',              [ReportController::class, 'index'],        ['auth', 'role:user,admin']);
-    $r->add('POST',   '/reports',              [ReportController::class, 'store'],        ['auth', 'role:user,admin']);
+    $r->add('POST',   '/reports',              [ReportController::class, 'store'],        ['auth', 'role:user']);
     $r->add('GET',    '/reports/{id}',         [ReportController::class, 'show'],         ['auth']);
     $r->add('PATCH',  '/reports/{id}',         [ReportController::class, 'update'],       ['auth', 'role:user,admin']);
     $r->add('POST',   '/reports/{id}/images',  [ReportController::class, 'addImage'],     ['auth', 'role:user,admin']);

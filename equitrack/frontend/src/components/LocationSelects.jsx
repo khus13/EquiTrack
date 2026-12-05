@@ -24,8 +24,8 @@ export default function LocationSelects({ value, onChange, errors = {}, showRoom
         onChange={(e) => onChange({ campus_id: e.target.value, building_name: '', room_name: '' })} />
       <div>
         <TextInput label="Building" required={required} value={value.building_name || ''} error={errors.building_name || errors.building_id}
-          hint="Choose a suggestion or enter a new building name for this campus."
-          maxLength={120} placeholder={value.campus_id ? 'Enter or choose a building' : 'Choose a campus first'} disabled={!value.campus_id}
+          hint="Choose a suggestion or type a new building name. You do not need to select from the list."
+          maxLength={120} placeholder={value.campus_id ? 'Choose or enter a building' : 'Choose a campus first'} disabled={!value.campus_id}
           list={buildingListId} onChange={(e) => onChange({ building_name: e.target.value })} />
         <datalist id={buildingListId}>
           {buildings.map((building) => <option key={building.id} value={building.name} />)}
@@ -34,8 +34,8 @@ export default function LocationSelects({ value, onChange, errors = {}, showRoom
       {showRoom && (
         <div className={layout === 'grid' ? 'sm:col-span-2' : ''}>
           <TextInput label="Specific room / location" required={required} value={value.room_name || ''} error={errors.room_name || errors.room_id}
-            hint="Choose a suggestion or enter a new room name for this building."
-            maxLength={120} placeholder={value.building_name?.trim() ? 'Enter or choose a room' : 'Enter a building first'} disabled={!value.building_name?.trim()}
+            hint="Choose a suggestion or type a new room or location name. You do not need to select from the list."
+            maxLength={120} placeholder={value.building_name?.trim() ? 'Choose or enter a room' : 'Enter a building first'} disabled={!value.building_name?.trim()}
             list={roomListId} onChange={(e) => onChange({ room_name: e.target.value })} />
           <datalist id={roomListId}>
             {rooms.map((room) => <option key={room.id} value={room.name} />)}

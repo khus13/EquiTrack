@@ -104,18 +104,7 @@ INSERT INTO `buildings` (`id`, `campus_id`, `name`, `code`) VALUES
 (22, 1, 'Alumni & Visitors Center', 'AVC'),
 (23, 1, 'Retreat House', 'RTH'),
 (24, 1, 'Population Studies Office', 'PSO'),
-(25, 1, 'COCOFED', 'COCOFED'),
-(26, 2, 'Arthur Dingman Building', 'AD'),
-(27, 2, 'Joseph Watzlawik Wing', 'JW'),
-(28, 2, 'Arch. Gabriel Reyes Wing', 'AGR'),
-(29, 2, 'Ernest Hoerdemann Building', 'EH'),
-(30, 2, 'Anselmo Bustos Sports Complex', 'AB'),
-(31, 2, 'Main Library', 'ML'),
-(32, 2, 'Wrocklage Yard', 'WY'),
-(33, 2, 'Swimming Pool', 'SP'),
-(34, 2, 'Tennis Court', 'TC'),
-(35, 2, 'Volleyball Court', 'VB'),
-(36, 2, 'Kolk\'s Nook', 'KN');
+(25, 1, 'COCOFED', 'COCOFED');
 
 -- --------------------------------------------------------
 
@@ -135,8 +124,7 @@ CREATE TABLE `campuses` (
 --
 
 INSERT INTO `campuses` (`id`, `name`, `code`, `address`) VALUES
-(1, 'Talamban Campus', 'TC', 'Nasipit, Talamban, Cebu City'),
-(2, 'Downtown Campus', 'DC', 'P. del Rosario St., Cebu City');
+(1, 'Talamban Campus', 'TC', 'Nasipit, Talamban, Cebu City');
 
 -- --------------------------------------------------------
 
@@ -200,6 +188,7 @@ CREATE TABLE `equipment` (
   `room_id` int(10) UNSIGNED NOT NULL,
   `status` enum('operational','needs_repair','under_repair','retired') NOT NULL DEFAULT 'operational',
   `description` text DEFAULT NULL,
+  `is_report_generated` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -700,6 +689,16 @@ ALTER TABLE `rooms`
 --
 ALTER TABLE `users`
   ADD CONSTRAINT `fk_users_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`);
+
+CREATE TABLE `password_recovery_questions` (
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `question_id` tinyint(3) UNSIGNED NOT NULL,
+  `answer_hash` varchar(255) NOT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`user_id`),
+  CONSTRAINT `fk_password_recovery_questions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

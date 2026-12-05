@@ -87,14 +87,14 @@ try:
 
     print("\n== Registration ==")
     reg = Client()
-    r, j = reg.call("POST", "/auth/register", {"first_name": "", "last_name": "X1", "email": "bad", "password": "short", "confirm_password": "other"})
+    r, j = reg.call("POST", "/auth/register", {"first_name": "", "last_name": "X1", "email": "bad", "question_id": 1, "answer": "answer", "password": "short", "confirm_password": "other"})
     errs = j["data"]["errors"]
     check("register invalid -> 422 for every field", r.status_code == 422 and all(k in errs for k in ["first_name", "last_name", "email", "password", "confirm_password"]), str(errs))
-    r, j = reg.call("POST", "/auth/register", {"first_name": "Maria", "last_name": "Santos", "email": "maria@usc.edu.ph", "password": "abc12345", "confirm_password": "abc12345"})
+    r, j = reg.call("POST", "/auth/register", {"first_name": "Maria", "last_name": "Santos", "email": "maria@usc.edu.ph", "question_id": 2, "answer": "Bailey", "password": "abc12345", "confirm_password": "abc12345"})
     check("register ok -> 201 + logged in", r.status_code == 201 and j["data"]["user"]["role"] == "user")
-    r, j = Client().call("POST", "/auth/register", {"first_name": "Maria", "last_name": "Santos", "email": "maria@usc.edu.ph", "password": "abc12345", "confirm_password": "abc12345"})
+    r, j = Client().call("POST", "/auth/register", {"first_name": "Maria", "last_name": "Santos", "email": "maria@usc.edu.ph", "question_id": 2, "answer": "Bailey", "password": "abc12345", "confirm_password": "abc12345"})
     check("duplicate e-mail -> 422", r.status_code == 422 and "email" in j["data"]["errors"])
-    r, j = Client().call("POST", "/auth/register", {"first_name": "<b>Eve</b>", "last_name": "Y", "email": "e@usc.edu.ph", "password": "abc12345", "confirm_password": "abc12345"})
+    r, j = Client().call("POST", "/auth/register", {"first_name": "<b>Eve</b>", "last_name": "Y", "email": "e@usc.edu.ph", "question_id": 1, "answer": "answer", "password": "abc12345", "confirm_password": "abc12345"})
     check("html in name is rejected/cleaned", r.status_code in (201, 422))
 
     print("\n== Role protection ==")
@@ -112,7 +112,7 @@ try:
 
     print("\n== Meta + directory ==")
     r, j = anon.call("GET", "/meta")
-    check("public metadata supports logged-out directory", r.status_code == 200 and len(j["data"]["campuses"]) == 3)
+    check("public metadata supports logged-out directory", r.status_code == 200 and len(j["data"]["campuses"]) == 1)
     r, j = anon.call("GET", "/equipment", params={"status": "operational"})
     check("public directory supports status filter", r.status_code == 200 and all(x["status"] == "operational" for x in j["data"]["items"]))
     r_public, public_equipment = anon.call("GET", "/equipment", params={"per_page": 12})
@@ -120,7 +120,7 @@ try:
     check("public and signed-in directory share the same equipment total",
           r_public.status_code == 200 and r_user.status_code == 200
           and public_equipment["data"]["pagination"]["total"] == user_equipment["data"]["pagination"]["total"]
-          and public_equipment["data"]["pagination"]["per_page"] == user_equipment["data"]["pagination"]["per_page"] == 12)
+          and public_equipment["data"]["pagination"]["per_page"] == user_equipment["data"]["pagination"]["per_page"] == 10)
     _, public_stats = anon.call("GET", "/stats/public")
     check("landing equipment count matches directory total",
           public_stats["data"]["equipment_total"] == public_equipment["data"]["pagination"]["total"])
@@ -130,22 +130,22 @@ try:
     check("equipment directory image without a linked photo -> 404", r.status_code == 404)
     r, j = user.call("GET", "/meta")
     m = j["data"]
-    check("meta has all reference lists", all(k in m for k in ["campuses", "buildings", "rooms", "categories", "damage_types", "equipment_types", "priorities"]) and len(m["campuses"]) == 3)
+    check("meta has all reference lists", all(k in m for k in ["campuses", "buildings", "rooms", "categories", "damage_types", "equipment_types", "priorities"]) and len(m["campuses"]) == 1)
     r, j = user.call("GET", "/equipment", params={"q": "seat"})
     check("equipment keyword search", j["data"]["pagination"]["total"] == 2, str(j["data"]["pagination"]))
     r, j = user.call("GET", "/equipment", params={"category_id": 2, "building_id": 4})
     check("equipment filter category+building", j["data"]["pagination"]["total"] == 1 and j["data"]["items"][0]["name"] == "Urinal Unit 2")
-    r, j = user.call("GET", "/equipment", params={"campus_id": 2})
+    r, j = user.call("GET", "/equipment", params={"campus_id": 999})
     check("equipment filter campus with no seeded buildings", j["data"]["pagination"]["total"] == 0)
     r, j = user.call("GET", "/equipment", params={"type_id": 6})
     check("equipment filter type", j["data"]["pagination"]["total"] == 2)
     r, j = user.call("GET", "/equipment", params={"per_page": 5, "page": 3})
     check("equipment pagination", j["data"]["pagination"]["total_pages"] == 3 and len(j["data"]["items"]) == 1, str(j["data"]["pagination"]))
     r, j = user.call("GET", "/equipment", params={"per_page": 12})
-    check("directory can request twelve results per page",
-          r.status_code == 200 and j["data"]["pagination"]["per_page"] == 12
-          and len(j["data"]["items"]) == min(12, j["data"]["pagination"]["total"])
-          and j["data"]["pagination"]["total_pages"] == (j["data"]["pagination"]["total"] + 11) // 12,
+    check("directory page size is capped at ten",
+          r.status_code == 200 and j["data"]["pagination"]["per_page"] == 10
+          and len(j["data"]["items"]) == min(10, j["data"]["pagination"]["total"])
+          and j["data"]["pagination"]["total_pages"] == (j["data"]["pagination"]["total"] + 9) // 10,
           str(j["data"]["pagination"]))
     r, j = user.call("GET", "/equipment", params={"q": "' OR 1=1 --"})
     check("SQL-injection string in search is harmless", r.status_code == 200 and j["data"]["pagination"]["total"] == 0)
@@ -173,7 +173,7 @@ try:
     check("submit empty form -> 422 all fields", r.status_code == 422 and len(j["data"]["errors"]) >= 7, str(j["data"]))
     r, j = user.call("POST", "/reports", data=dict(base, building_id=4))
     check("room not in chosen building -> 422", r.status_code == 422 and "room_id" in j["data"]["errors"])
-    r, j = user.call("POST", "/reports", data=dict(base, campus_id=2))
+    r, j = user.call("POST", "/reports", data=dict(base, campus_id=999))
     check("building not on chosen campus -> 422", r.status_code == 422 and "building_id" in j["data"]["errors"])
     r, j = user.call("POST", "/reports", data=dict(base, room_id=9))
     check("room not in building -> 422", "room_id" in j["data"]["errors"])
@@ -238,19 +238,26 @@ try:
     check("another user cannot edit report -> 403", r.status_code == 403)
     stored = os.listdir(os.path.join(ROOT, "backend", "uploads", "reports"))
     check("stored under random name (no user file name)", any(f.endswith(".png") and len(f) == 36 for f in stored) and not any("x.png" in f for f in stored), str(stored))
-    r, j = user.call("POST", "/reports", data=dict(base, item_name="No photo item"))
+    no_photo_report = dict(matching_report, item_name="No photo item")
+    r, j = user.call("POST", "/reports", data=no_photo_report)
     check("photo is optional -> 201", r.status_code == 201 and j["data"]["images"] == [])
     check("unmatched report automatically creates a directory item",
           j["data"]["equipment_id"] is not None, str(j["data"]))
+    no_photo_equipment_id = j["data"]["equipment_id"]
+    r, second_no_photo = user.call("POST", "/reports", data=no_photo_report)
+    second_no_photo_id = second_no_photo["data"]["id"]
+    check("second report reuses the generated directory item",
+          r.status_code == 201 and second_no_photo["data"]["equipment_id"] == no_photo_equipment_id,
+          str(second_no_photo["data"]))
     r, directory = user.call("GET", "/equipment", params={"q": "No photo item"})
     check("new report item is immediately listed in the directory",
           r.status_code == 200 and directory["data"]["pagination"]["total"] == 1
-          and directory["data"]["items"][0]["id"] == j["data"]["equipment_id"]
-          and directory["data"]["items"][0]["open_reports"] == 1,
+          and directory["data"]["items"][0]["id"] == no_photo_equipment_id
+          and directory["data"]["items"][0]["open_reports"] == 2,
           str(directory["data"]))
-    r, directory = user.call("GET", "/equipment", params={"per_page": 12})
+    r, directory = user.call("GET", "/equipment", params={"per_page": 10})
     check("newly updated equipment appears on the first directory page",
-          r.status_code == 200 and directory["data"]["items"][0]["id"] == j["data"]["equipment_id"],
+          r.status_code == 200 and directory["data"]["items"][0]["id"] == no_photo_equipment_id,
           str(directory["data"]["items"][:1]))
     nophoto_id = j["data"]["id"]
     r = user.s.get(BASE + f"/report-images/{img_id}")
@@ -265,7 +272,7 @@ try:
     r, j = admin.login("admin@usc.edu.ph")
     check("admin login", j["data"]["user"]["role"] == "admin")
     r, j = admin.call("POST", "/reports", data={})
-    check("admin may file a report (empty form is validated)", r.status_code == 422 and "item_name" in j["data"]["errors"])
+    check("admin cannot file a report -> 403", r.status_code == 403)
     r, j = admin.call("GET", "/stats/dashboard")
     d = j["data"]
     check("dashboard counts", d["counts"]["Pending"] == 7 and d["counts"]["In Progress"] == 1 and d["counts"]["Solved"] == 1, str(d["counts"]))
@@ -329,8 +336,23 @@ try:
     check("user sees admin remarks + solved status", j["data"]["status"] == "Solved" and j["data"]["remarks"])
     r, j = user.call("DELETE", f"/reports/{nophoto_id}")
     check("owner deletes own Pending report", r.status_code == 200)
+    r, directory = user.call("GET", "/equipment", params={"q": "No photo item"})
+    check("generated equipment stays while another report references it",
+          r.status_code == 200 and directory["data"]["pagination"]["total"] == 1
+          and directory["data"]["items"][0]["latest_report_id"] == second_no_photo_id,
+          str(directory["data"]))
+    r, j = user.call("DELETE", f"/reports/{second_no_photo_id}")
+    check("deleting the last linked report removes generated equipment", r.status_code == 200)
+    r, directory = user.call("GET", "/equipment", params={"q": "No photo item"})
+    check("deleted report item no longer appears in the directory",
+          r.status_code == 200 and directory["data"]["pagination"]["total"] == 0,
+          str(directory["data"]["pagination"]))
     r, j = user.call("DELETE", "/reports/1")
     check("owner can delete own Solved report", r.status_code == 200)
+    r, existing_equipment = user.call("GET", "/equipment/1")
+    check("deleting a report preserves pre-existing equipment",
+          r.status_code == 200 and existing_equipment["data"]["id"] == 1,
+          str(existing_equipment))
     r, j = reg.call("DELETE", "/reports/2")
     check("stranger cannot delete -> 403", r.status_code == 403)
     r, j = admin.call("PATCH", "/reports/2/status", {"status": "In Progress", "remarks": "Started repair"})
@@ -365,15 +387,28 @@ try:
     r, j = admin.call("POST", "/users", {"first_name": "A", "last_name": "B", "email": "ab@usc.edu.ph", "password": "Strong123", "role": "user"})
     check("admin cannot create users -> 403", r.status_code == 403)
 
-    r, j = Client().call("POST", "/auth/register", {"first_name": "Temp", "last_name": "Person", "email": "temp@usc.edu.ph", "password": "abc12345", "confirm_password": "abc12345"})
+    temp = Client()
+    r, j = temp.call("POST", "/auth/register", {"first_name": "Temp", "last_name": "Person", "email": "temp@usc.edu.ph", "question_id": 2, "answer": "Bailey", "password": "abc12345", "confirm_password": "abc12345"})
     vid = j["data"]["user"]["id"]
+    r, temp_report = temp.call("POST", "/reports", data=no_photo_report)
+    temp_report_id = temp_report["data"]["id"]
+    check("new user can file a report before deactivation", r.status_code == 201)
+    r, second_temp_report = temp.call("POST", "/reports", data=no_photo_report)
+    second_temp_report_id = second_temp_report["data"]["id"]
+    check("user files another report before deactivation", r.status_code == 201)
     r, j = admin.call("PUT", f"/users/{vid}", {"first_name": "Temp", "last_name": "Edited", "email": "temp@usc.edu.ph", "role": "super_admin", "status": "active"})
     check("admin can edit a user but the role cannot change",
           r.status_code == 200 and j["data"]["last_name"] == "Edited" and j["data"]["role"] == "user", str(j))
     r, j = admin.call("PATCH", f"/users/{vid}/status", {"status": "inactive"})
     check("admin can deactivate a user", r.status_code == 200 and j["data"]["status"] == "inactive")
+    r, j = admin.call("PATCH", f"/reports/{temp_report_id}", json_body=dict(no_photo_report, item_name="Retained after deactivation"))
+    check("admin can modify a deactivated user's report", r.status_code == 200 and j["data"]["item_name"] == "Retained after deactivation", str(j))
+    r, j = admin.call("DELETE", f"/reports/{second_temp_report_id}")
+    check("admin can delete a deactivated user's report", r.status_code == 200)
     r, j = admin.call("DELETE", f"/users/{vid}")
     check("admin can delete a user", r.status_code == 200)
+    r, j = anon.call("GET", f"/public-reports/{temp_report_id}")
+    check("deleting an account removes its remaining reports", r.status_code == 404)
     r, j = admin.call("GET", "/audit-logs")
     check("admin cannot read audit logs -> 403", r.status_code == 403)
     r, j = admin.call("POST", "/profile/deactivate", {"password": "password123"})
@@ -382,7 +417,7 @@ try:
     check("admin cannot delete own account -> 403", r.status_code == 403)
 
     r, j = admin.call("GET", "/reference/campuses")
-    check("admin reference list", r.status_code == 200 and len(j["data"]) == 3)
+    check("admin reference list", r.status_code == 200 and len(j["data"]) == 1)
     r, j = admin.call("POST", "/reference/campuses", {"name": "North Campus", "code": "NC", "address": "Cebu"})
     check("admin creates campus", r.status_code == 201); cid = j["data"]["id"]
     r, j = admin.call("POST", "/reference/campuses", {"name": "North Campus", "code": "N2"})
@@ -482,14 +517,28 @@ try:
     check("change password ok", r.status_code == 200)
     m2 = Client(); r, j = m2.login("maria@usc.edu.ph", "newpass123")
     check("login with new password", r.status_code == 200)
-    r, j = reg.call("POST", "/profile/deactivate", {"password": "bad"})
-    check("deactivate needs correct password", r.status_code == 422)
+    r, j = reg.call("PUT", "/profile/recovery-question", {
+        "question_id": 2, "answer": "Bailey", "current_password": "newpass123"
+    })
+    check("set password recovery question", r.status_code == 200)
+    r, j = Client().call("POST", "/auth/forgot-password", {
+        "email": "maria@usc.edu.ph", "question_id": 2, "answer": "wrong answer",
+        "password": "recovered123", "confirm_password": "recovered123"
+    })
+    check("incorrect recovery answer is rejected", r.status_code == 422 and "did not match" in j["message"])
+    r, j = Client().call("POST", "/auth/forgot-password", {
+        "email": "maria@usc.edu.ph", "question_id": 2, "answer": "  bailey ",
+        "password": "recovered123", "confirm_password": "recovered123"
+    })
+    check("recovery answer updates password", r.status_code == 200)
+    r, j = Client().login("maria@usc.edu.ph", "recovered123")
+    check("sign in with recovered password", r.status_code == 200)
+    r, j = reg.call("POST", "/profile/deactivate", {"password": "newpass123"})
+    check("regular user cannot deactivate own account", r.status_code == 403)
     r, j = reg.call("DELETE", "/profile", {"password": "newpass123"})
-    check("delete own account", r.status_code == 200)
+    check("regular user cannot delete own account", r.status_code == 403)
     r, j = reg.call("GET", "/auth/me")
-    check("session ended after delete", j["data"]["user"] is None)
-    r, j = Client().login("maria@usc.edu.ph", "newpass123")
-    check("deleted account cannot log in", r.status_code == 401)
+    check("regular user remains signed in", j["data"]["user"]["email"] == "maria@usc.edu.ph")
 
     print("\n== Logout ==")
     r, j = user.call("POST", "/auth/logout")

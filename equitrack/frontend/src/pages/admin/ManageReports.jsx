@@ -2,26 +2,29 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../../hooks/useApi.js';
 import { useListQuery, useSearchBox } from '../../hooks/useListQuery.js';
-import { api, imageUrl } from '../../lib/api.js';
+import { api, imageUrl, notifyReportDeleted } from '../../lib/api.js';
 import { useMeta } from '../../context/MetaContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { PageHeader, SearchFilterBar, FilterSelect, DataTable, Pagination } from '../../components/ui/Data.jsx';
 import { StatusBadge, PriorityTag } from '../../components/ui/Badges.jsx';
-import { EmptyState } from '../../components/ui/Feedback.jsx';
+import { CardSkeleton, EmptyState, ErrorState } from '../../components/ui/Feedback.jsx';
 import { PAGE_SIZE, STATUSES, PRIORITIES } from '../../lib/constants.js';
 import { formatDate, placeOf } from '../../lib/format.js';
 import { ConfirmDialog } from '../../components/ui/Modal.jsx';
 import { IconClipboard, IconEdit, IconImage, IconTrash } from '../../components/ui/Icons.jsx';
 import Button from '../../components/ui/Button.jsx';
+import ViewToggle from '../../components/ui/ViewToggle.jsx';
+import { useViewMode } from '../../hooks/useViewMode.js';
 
 /** Report management table: search, filter, sort, paginate. Everything lives in the URL. */
 export default function ManageReports() {
   const { meta } = useMeta();
   const toast = useToast();
-  const { query, setQuery, reset } = useListQuery({ q: '', status: '', priority: '', category_id: '', campus_id: '', sort: 'created_at', dir: 'desc', page: 1 });
+  const { query, setQuery, reset } = useListQuery({ q: '', status: '', priority: '', category_id: '', campus_id: '', building_id: '', from: '', to: '', sort: 'created_at', dir: 'desc', page: 1 });
   const [text, setText] = useSearchBox(query, setQuery);
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [view, setView] = useViewMode('admin-reports', 'list');
 
   const { data, loading, error, reload } = useApi(() => api.get('/reports', { ...query, per_page: PAGE_SIZE }), [JSON.stringify(query)]);
 
@@ -29,6 +32,7 @@ export default function ManageReports() {
     setDeleting(true);
     try {
       await api.del(`/reports/${toDelete.id}`);
+      notifyReportDeleted();
       toast.success('Report deleted.');
       setToDelete(null);
       if (data?.items.length === 1 && query.page > 1) setQuery({ page: query.page - 1 });
@@ -70,20 +74,54 @@ export default function ManageReports() {
     ) },
   ];
 
-  const filtered = ['q', 'status', 'priority', 'category_id', 'campus_id'].some((k) => query[k]);
+  const filtered = ['q', 'status', 'priority', 'category_id', 'campus_id', 'building_id', 'from', 'to'].some((k) => query[k]);
   return (
     <>
-      <PageHeader title="All reports" subtitle="Search, filter and update every report." breadcrumbs={[{ label: 'Admin', to: '/admin' }, { label: 'All reports' }]} />
+      <PageHeader title="All reports" subtitle="Search, filter and update every report." breadcrumbs={[{ label: 'Admin', to: '/admin' }, { label: 'All reports' }]}
+        actions={<ViewToggle value={view} onChange={setView} label="Reports" />} />
       <SearchFilterBar value={text} onChange={setText} placeholder="Search reports…" showReset={filtered} onReset={() => { setText(''); reset(); }}>
         <FilterSelect label="Status" placeholder="All statuses" value={query.status} onChange={(v) => setQuery({ status: v })} options={STATUSES.map((s) => ({ value: s, label: s }))} />
         <FilterSelect label="Priority" placeholder="All priorities" value={query.priority} onChange={(v) => setQuery({ priority: v })} options={PRIORITIES.map((s) => ({ value: s, label: s }))} />
         <FilterSelect label="Category" placeholder="All categories" value={query.category_id} onChange={(v) => setQuery({ category_id: v })} options={meta.categories.map((c) => ({ value: c.id, label: c.name }))} />
         <FilterSelect label="Campus" placeholder="All campuses" value={query.campus_id} onChange={(v) => setQuery({ campus_id: v })} options={meta.campuses.map((c) => ({ value: c.id, label: c.name }))} />
+        <FilterSelect label="Building" placeholder="All buildings" value={query.building_id} onChange={(v) => setQuery({ building_id: v })} options={meta.buildings.map((b) => ({ value: b.id, label: b.name }))} />
+        <label className="flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-surface-line bg-surface-raised px-3 py-2.5 text-small text-muted">
+          From <input type="date" aria-label="Reports from date" value={query.from} onChange={(e) => setQuery({ from: e.target.value })} className="min-w-0 flex-1 bg-transparent text-small text-white" />
+        </label>
+        <label className="flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-surface-line bg-surface-raised px-3 py-2.5 text-small text-muted">
+          To <input type="date" aria-label="Reports to date" value={query.to} onChange={(e) => setQuery({ to: e.target.value })} className="min-w-0 flex-1 bg-transparent text-small text-white" />
+        </label>
       </SearchFilterBar>
 
-      <DataTable caption="Reports" columns={columns} rows={data?.items} loading={loading} error={error} onRetry={reload}
-        sort={{ key: query.sort, dir: query.dir }} onSort={onSort}
-        empty={<EmptyState icon={IconClipboard} title="No reports found" hint={filtered ? 'Try clearing a filter.' : 'Reports will appear here as users submit them.'} />} />
+      {view === 'list' ? (
+        <DataTable caption="Reports" columns={columns} rows={data?.items} loading={loading} error={error} onRetry={reload}
+          sort={{ key: query.sort, dir: query.dir }} onSort={onSort}
+          empty={<EmptyState icon={IconClipboard} title="No reports found" hint={filtered ? 'Try clearing a filter.' : 'Reports will appear here as users submit them.'} />} />
+      ) : error ? <ErrorState message={error.message} onRetry={reload} />
+        : loading && !data ? <CardSkeleton />
+          : !data?.items.length ? <EmptyState icon={IconClipboard} title="No reports found" hint={filtered ? 'Try clearing a filter.' : 'Reports will appear here as users submit them.'} />
+            : <ul className={`grid gap-4 md:grid-cols-2 2xl:grid-cols-3 ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
+            {(data?.items || []).map((r) => (
+              <li key={r.id} className="card flex min-w-0 flex-col gap-4">
+                <div className="flex items-start gap-3">
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-surface-sunken">
+                    {r.image_id ? <img src={imageUrl(r.image_id)} alt="" className="h-full w-full object-cover" /> : <IconImage className="m-4 h-6 w-6 text-muted" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <Link to={`/admin/reports/${r.id}`} className="font-semibold hover:text-primary">{r.item_name}</Link>
+                    <p className="text-tiny text-muted">{r.reference_no} · {formatDate(r.created_at)}</p>
+                  </div>
+                </div>
+                <p className="text-small text-muted">{placeOf(r)} · {r.campus_name}</p>
+                <div className="flex flex-wrap gap-2"><StatusBadge status={r.status} /><PriorityTag priority={r.priority} /></div>
+                <p className="text-small">Reported by {r.reporter_name}</p>
+                <div className="mt-auto flex gap-2 border-t border-surface-line pt-3">
+                  <Button variant="outline" size="sm" to={`/admin/reports/${r.id}?edit=1`}><IconEdit className="h-4 w-4" /> Edit</Button>
+                  <Button variant="danger" size="sm" onClick={() => setToDelete(r)}><IconTrash className="h-4 w-4" /> Delete</Button>
+                </div>
+              </li>
+            ))}
+          </ul>}
       <Pagination pagination={data?.pagination} onPage={(p) => setQuery({ page: p })} />
       <ConfirmDialog open={!!toDelete} onClose={() => !deleting && setToDelete(null)} danger loading={deleting}
         confirmLabel="Delete report" title="Delete this report?"

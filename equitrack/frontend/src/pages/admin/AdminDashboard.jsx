@@ -18,7 +18,7 @@ export default function AdminDashboard() {
 
       {error ? <ErrorState message={error.message} onRetry={reload} /> : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
             <StatCard label="Pending" tone="amber" icon={IconClock} value={c?.Pending} loading={loading} to="/admin/reports?status=Pending" hint="Waiting to be picked up" />
             <StatCard label="In progress" tone="blue" icon={IconWrench} value={c?.['In Progress']} loading={loading} to="/admin/reports?status=In%20Progress" hint="Being repaired" />
             <StatCard label="Solved" tone="green" icon={IconCheck} value={c?.Solved} loading={loading} to="/admin/reports?status=Solved" hint="Fixed and closed" />
@@ -35,15 +35,15 @@ export default function AdminDashboard() {
                 : data.to_repair.length === 0
                   ? <EmptyState icon={IconDone} title="Nothing to repair" hint="All reports are solved. Nice work!" />
                   : (
-                    <ol className="divide-y divide-surface-line">
+                    <ol className="space-y-3">
                       {data.to_repair.map((r) => (
                         <li key={r.id}>
-                          <Link to={`/admin/reports/${r.id}`} className="flex items-center justify-between gap-3 rounded-xl px-2 py-3 hover:bg-white/5">
+                          <Link to={`/admin/reports/${r.id}`} className="flex items-center justify-between gap-4 rounded-xl border border-surface-line bg-surface-sunken/30 px-4 py-4 hover:bg-white/5">
                             <div className="min-w-0">
                               <p className="truncate font-semibold">{r.item_name}</p>
                               <p className="truncate text-small text-muted">{placeOf(r)} · {timeAgo(r.created_at)}</p>
                             </div>
-                            <div className="flex shrink-0 flex-col items-end gap-1"><PriorityTag priority={r.priority} /><StatusBadge status={r.status} /></div>
+                            <div className="flex shrink-0 flex-col items-end gap-3"><PriorityTag priority={r.priority} /><StatusBadge status={r.status} /></div>
                           </Link>
                         </li>
                       ))}

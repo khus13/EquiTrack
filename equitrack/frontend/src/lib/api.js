@@ -114,3 +114,13 @@ export function notifyReportSubmitted() {
     channel.close();
   }
 }
+
+/** Refresh open directory tabs after a successful report deletion. */
+export function notifyReportDeleted() {
+  window.dispatchEvent(new Event('equitrack:report-deleted'));
+  if (typeof BroadcastChannel !== 'undefined') {
+    const channel = new BroadcastChannel('equitrack-updates');
+    channel.postMessage({ type: 'report-deleted' });
+    channel.close();
+  }
+}

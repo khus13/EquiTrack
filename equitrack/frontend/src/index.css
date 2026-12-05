@@ -2,60 +2,204 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---------- Base styles ---------- */
+:root {
+  color-scheme: dark;
+  --page: 17 25 22;
+  --nav: 22 32 28;
+  --sunken: 25 36 31;
+  --raised: 31 44 38;
+  --line: 54 70 61;
+  --text: 237 244 239;
+  --muted: 164 180 170;
+  --primary: 105 190 139;
+  --primary-button: 38 133 83;
+  --primary-hover: 31 111 70;
+  --primary-light: 122 205 152;
+  --secondary: 47 94 132;
+  --secondary-readable: 145 186 222;
+  --accent: 105 190 139;
+  --accent-dark: 81 165 116;
+  --cream: 31 44 38;
+  --ink: 237 244 239;
+  --danger: 196 57 78;
+  --danger-light: 255 137 155;
+  --status-pending: 224 166 53;
+  --status-progress: 104 162 231;
+  --status-solved: 105 190 139;
+  --status-urgent: 210 83 105;
+  --card-shadow: 0 18px 45px rgb(0 0 0 / 28%), inset 0 1px 0 rgb(255 255 255 / 5%);
+  --focus-ring: 0 0 0 3px rgb(105 190 139 / 34%);
+}
+
 @layer base {
-  html { color-scheme: dark; }
-  body { @apply bg-surface-base font-sans text-body text-white antialiased; }
-  h1 { @apply font-display text-h1 text-accent; }
-  h2 { @apply font-display text-h2 text-white; }
-  h3 { @apply text-h3 text-white; }
-  h1, h2, h3 { text-transform: capitalize; }
-  /* Visible keyboard focus everywhere (accessibility) */
-  :focus-visible { @apply outline-none shadow-focus; }
-  /* Respect "reduce motion" */
+  html { scroll-behavior: smooth; }
+  body {
+    @apply font-sans antialiased;
+    background:
+      radial-gradient(46rem 36rem at 8% 7%, rgb(var(--accent) / 22%), transparent 72%),
+      radial-gradient(42rem 34rem at 92% 23%, rgb(var(--secondary) / 24%), transparent 72%),
+      radial-gradient(48rem 38rem at 48% 100%, rgb(37 83 59 / 22%), transparent 72%),
+      rgb(var(--page));
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    color: rgb(var(--text));
+    min-width: 320px;
+  }
+  h1 { @apply font-display text-h1; color: rgb(var(--text)); letter-spacing: -0.035em; }
+  h2 { @apply font-display text-h2; color: rgb(var(--text)); letter-spacing: -0.025em; }
+  h3 { @apply text-h3; color: rgb(var(--text)); }
+  :focus-visible { @apply outline-none; box-shadow: var(--focus-ring); }
+  ::selection { background: rgb(var(--accent) / 22%); }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
 }
 
-/* ---------- Reusable component classes (used by the React components) ---------- */
 @layer components {
-  /* Buttons: pill shaped like the design */
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-pill px-6 py-2.5 font-display text-body font-semibold
-           transition disabled:cursor-not-allowed disabled:opacity-60 active:translate-y-px; }
-  .btn-primary { @apply bg-primary-btn text-white hover:bg-primary-hover; }
-  .btn-accent  { @apply bg-accent text-ink hover:bg-accent-dark; }
-  .btn-outline { @apply border-2 border-white/80 bg-transparent text-white hover:bg-white/10; }
-  .btn-danger  { @apply bg-danger text-white hover:brightness-110; }
-  .btn-ghost   { @apply bg-transparent text-white hover:bg-white/10; }
-  .btn-sm { @apply px-4 py-1.5 text-small; }
-  .btn-lg { @apply px-10 py-3.5 text-h3; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-display text-small font-semibold;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    border: 1px solid transparent;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { @apply cursor-not-allowed opacity-55; }
+  .btn-primary {
+    background: linear-gradient(135deg, rgb(var(--primary-button) / 92%), rgb(var(--primary-hover) / 78%));
+    border-color: rgb(255 255 255 / 13%);
+    color: white;
+    box-shadow: 0 8px 20px rgb(var(--primary-button) / 18%), inset 0 1px 0 rgb(255 255 255 / 15%);
+    backdrop-filter: blur(12px) saturate(135%);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+  }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, rgb(var(--primary) / 95%), rgb(var(--primary-button) / 82%)); }
+  .btn-accent {
+    background: linear-gradient(135deg, rgb(var(--accent) / 90%), rgb(var(--accent-dark) / 78%));
+    border-color: rgb(255 255 255 / 14%);
+    color: white;
+    box-shadow: 0 8px 20px rgb(var(--accent) / 18%), inset 0 1px 0 rgb(255 255 255 / 16%);
+    backdrop-filter: blur(12px) saturate(135%);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+  }
+  .btn-accent:hover:not(:disabled) { background: linear-gradient(135deg, rgb(var(--accent) / 96%), rgb(var(--accent-dark) / 85%)); }
+  .btn-outline {
+    border-color: rgb(255 255 255 / 14%);
+    background: rgb(var(--raised) / 48%);
+    color: rgb(var(--text));
+    backdrop-filter: blur(10px) saturate(135%);
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
+  }
+  .btn-outline:hover:not(:disabled) { border-color: rgb(var(--primary) / 55%); background: rgb(var(--sunken) / 70%); }
+  .btn-danger {
+    background: linear-gradient(135deg, rgb(var(--danger) / 88%), rgb(var(--danger) / 68%));
+    border-color: rgb(255 255 255 / 12%);
+    color: white;
+    box-shadow: 0 8px 20px rgb(var(--danger) / 16%), inset 0 1px 0 rgb(255 255 255 / 12%);
+    backdrop-filter: blur(12px) saturate(125%);
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+  }
+  .btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-ghost { background: transparent; color: rgb(var(--text)); }
+  .btn-ghost:hover:not(:disabled) { background: rgb(var(--sunken)); }
+  .btn-sm { @apply rounded-lg px-3 py-1.5 text-tiny; }
+  .btn-lg { @apply px-6 py-3 text-body; }
 
-  /* Inputs: cream pills */
-  .input { @apply w-full rounded-pill border-2 border-transparent bg-cream px-5 py-3 text-body text-ink placeholder:text-neutral-500
-           focus:border-accent disabled:opacity-70; }
+  .input {
+    @apply w-full rounded-xl px-4 py-2.5 text-body placeholder:text-muted;
+    border: 1px solid rgb(255 255 255 / 12%);
+    background: linear-gradient(135deg, rgb(var(--raised) / 46%), rgb(var(--sunken) / 30%));
+    color: rgb(var(--text));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%);
+    backdrop-filter: blur(12px) saturate(135%);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+  }
+  .input:focus { border-color: rgb(var(--primary) / 75%); box-shadow: var(--focus-ring), inset 0 1px 0 rgb(255 255 255 / 6%); outline: none; }
+  .input:disabled { @apply cursor-not-allowed opacity-60; background: rgb(var(--sunken) / 55%); }
   .input-error { @apply border-danger-light; }
-  textarea.input { @apply rounded-2xl; }
-  .select-menu-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
-  .select-menu-scrollbar::-webkit-scrollbar { display: none; }
-  .label { @apply mb-1.5 block text-body font-medium text-white; }
-  .field-error { @apply mt-1.5 flex items-center gap-1 pl-4 text-small text-danger-light; }
-  .field-hint { @apply mt-1.5 pl-4 text-small text-muted; }
+  textarea.input { @apply rounded-xl; }
+  .select-menu-scrollbar { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+  .label { @apply mb-1.5 block text-small font-semibold; color: rgb(var(--text)); }
+  .field-error { @apply mt-1.5 flex items-center gap-1 text-small text-danger-light; }
+  .field-hint { @apply mt-1.5 text-small text-muted; }
 
-  /* Cards + panels */
-  .card { @apply rounded-card bg-surface-raised p-6 shadow-card; }
-  .card-flat { @apply rounded-card border border-surface-line bg-surface-sunken p-5; }
+  .card {
+    @apply rounded-2xl p-5 sm:p-6;
+    background: linear-gradient(145deg, rgb(var(--raised) / 68%), rgb(var(--raised) / 40%));
+    border: 1px solid rgb(255 255 255 / 15%);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+  .card-flat {
+    @apply rounded-2xl p-5;
+    background: linear-gradient(145deg, rgb(var(--sunken) / 58%), rgb(var(--sunken) / 34%));
+    border: 1px solid rgb(255 255 255 / 9%);
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+  }
 
-  /* Tables */
-  .table-wrap { @apply overflow-x-auto rounded-card border border-surface-line; }
+  .table-wrap {
+    @apply max-h-[72vh] overflow-auto rounded-2xl;
+    border: 1px solid rgb(255 255 255 / 12%);
+    background: rgb(var(--raised) / 44%);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+  }
   .table { @apply w-full min-w-[640px] border-collapse text-left text-small; }
-  .table th { @apply whitespace-nowrap bg-surface-sunken px-4 py-3 font-semibold text-muted; text-transform: capitalize; }
-  .table td { @apply border-t border-surface-line px-4 py-3 align-middle; }
-  .table tbody tr { @apply hover:bg-white/5; }
+  .table th { @apply sticky top-0 z-10 whitespace-nowrap px-4 py-3 font-semibold; background: rgb(var(--sunken) / 76%); color: rgb(var(--muted)); text-transform: none; backdrop-filter: blur(14px); }
+  .table td { @apply px-4 py-3 align-middle; border-top: 1px solid rgb(255 255 255 / 7%); }
+  .table tbody tr { transition: background-color 120ms ease; }
+  .table tbody tr:hover { background: rgb(var(--sunken) / 42%); }
 
-  /* Misc */
-  .chip { @apply inline-flex items-center rounded-pill border-2 border-white/70 px-3 py-1.5 text-small font-medium text-white transition hover:bg-white/10; }
-  .chip-active { @apply border-accent bg-accent text-ink hover:bg-accent; }
-  .page { @apply mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8; }
-  .link { @apply text-secondary-300 underline underline-offset-2 hover:text-white; }
+  .chip { @apply inline-flex items-center rounded-lg px-3 py-1.5 text-small font-medium; border: 1px solid rgb(255 255 255 / 12%); background: rgb(var(--raised) / 28%); color: rgb(var(--text)); backdrop-filter: blur(10px); transition: all 150ms ease; }
+  .chip:hover { border-color: rgb(var(--primary) / 60%); background: rgb(var(--sunken) / 62%); }
+  .chip-active { border-color: rgb(var(--primary) / 70%); background: rgb(var(--primary) / 18%); color: rgb(var(--primary)); }
+  .page { @apply mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8; }
+  .link { @apply underline underline-offset-2; color: rgb(var(--primary)); }
+  .link:hover { color: rgb(var(--accent-dark)); }
+}
+
+@layer utilities {
+  .bg-surface-nav {
+    background-color: rgb(var(--nav) / 64%);
+    background-image: linear-gradient(145deg, rgb(255 255 255 / 4%), transparent 60%);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+  }
+  .bg-surface-raised {
+    background-color: rgb(var(--raised) / 56%);
+    background-image: linear-gradient(145deg, rgb(255 255 255 / 6%), transparent 70%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%);
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+  }
+  .account-menu {
+    background: linear-gradient(145deg, rgb(var(--raised) / 98%), rgb(var(--sunken) / 96%));
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+  .bg-surface-sunken,
+  [class*="bg-surface-sunken/"] {
+    background-color: rgb(var(--sunken) / 34%);
+    background-image: linear-gradient(145deg, rgb(255 255 255 / 3%), transparent 70%);
+    backdrop-filter: blur(12px) saturate(125%);
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+  }
+  .bg-cream {
+    background-color: rgb(var(--cream) / 70%);
+    background-image: linear-gradient(145deg, rgb(255 255 255 / 5%), transparent 70%);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+  .bg-black {
+    background-color: rgb(7 13 10 / 52%);
+    backdrop-filter: blur(18px) saturate(125%);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+  }
+  .text-neutral-200 { color: rgb(var(--text)); }
+  .text-neutral-300 { color: rgb(var(--muted)); }
+  .text-neutral-700 { color: rgb(var(--muted)); }
+  .text-muted { color: rgb(var(--muted)); }
 }

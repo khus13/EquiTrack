@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AuthShell } from '../components/layout/Layouts.jsx';
-import { TextInput, PasswordInput } from '../components/ui/Form.jsx';
+import { TextInput, PasswordInput, Select } from '../components/ui/Form.jsx';
 import { Alert } from '../components/ui/Feedback.jsx';
 import Button from '../components/ui/Button.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -10,12 +10,13 @@ import { validateRegister } from '../lib/validators.js';
 import { homePathFor } from '../lib/constants.js';
 import { ApiError } from '../lib/api.js';
 import { IconCheck, IconClipboard, IconWrench } from '../components/ui/Icons.jsx';
+import { RECOVERY_QUESTIONS } from '../lib/securityQuestions.js';
 
 export default function Register() {
   const { user, ready, register } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
-  const [values, setValues] = useState({ first_name: '', last_name: '', email: '', password: '', confirm_password: '' });
+  const [values, setValues] = useState({ first_name: '', last_name: '', email: '', question_id: '', answer: '', password: '', confirm_password: '' });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -108,6 +109,10 @@ export default function Register() {
               <TextInput label="Last name" autoComplete="family-name" placeholder="Dela Cruz" value={values.last_name} onChange={set('last_name')} error={errors.last_name} required />
             </div>
             <TextInput label="Email" type="email" autoComplete="email" placeholder="juandelacruz@usc.edu.ph" value={values.email} onChange={set('email')} error={errors.email} required />
+            <Select label="Password recovery question" options={RECOVERY_QUESTIONS} placeholder="Choose a personal question"
+              value={values.question_id} onChange={set('question_id')} error={errors.question_id} required />
+            <PasswordInput label="Answer" autoComplete="off" maxLength={72} value={values.answer} onChange={set('answer')} error={errors.answer} required />
+            <p className="text-small text-muted">You will need this answer to verify your identity if you forget your password.</p>
             <PasswordInput label="Password" autoComplete="new-password" placeholder="At least 8 characters, letters and numbers" value={values.password} onChange={set('password')} error={errors.password} required />
             <PasswordInput label="Confirm password" autoComplete="new-password" placeholder="Type it again" value={values.confirm_password} onChange={set('confirm_password')} error={errors.confirm_password} required />
             <Button type="submit" size="lg" loading={busy} className="w-full">

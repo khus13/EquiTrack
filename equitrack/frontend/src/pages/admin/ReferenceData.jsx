@@ -8,7 +8,7 @@ import { Modal, ConfirmDialog } from '../../components/ui/Modal.jsx';
 import { TextInput, Select } from '../../components/ui/Form.jsx';
 import { Alert, EmptyState } from '../../components/ui/Feedback.jsx';
 import Button from '../../components/ui/Button.jsx';
-import { IconPlus, IconEdit, IconTrash, IconDatabase } from '../../components/ui/Icons.jsx';
+import { IconPlus, IconEdit, IconTrash, IconDatabase, IconChevronDown } from '../../components/ui/Icons.jsx';
 
 /**
  * Describes each reference table once. To add another table: add it here AND in backend models/Reference.php.
@@ -47,6 +47,7 @@ export default function ReferenceData() {
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
   const [toDelete, setToDelete] = useState(null);
+  const [openBuilding, setOpenBuilding] = useState(null);
 
   const switchTab = (key) => { setTab(key); setSearch(''); setPage(1); setEditing(null); };
 
@@ -109,8 +110,54 @@ export default function ReferenceData() {
 
       <SearchFilterBar value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder={`Search ${cfg.label.toLowerCase()}…`} />
       <div role="tabpanel">
-        <DataTable caption={cfg.label} columns={columns} rows={pageRows} loading={loading} error={error} onRetry={reload}
-          empty={<EmptyState icon={IconDatabase} title={`No ${cfg.label.toLowerCase()} found`} hint="Add one with the button above." />} />
+        {tab === 'buildings' && !error ? (
+          loading && !data?.length ? <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-surface-sunken" />)}</div>
+            : !pageRows.length ? <EmptyState icon={IconDatabase} title="No buildings found" hint="Add one with the button above." />
+              : <ul className="space-y-3">
+                {pageRows.map((building) => {
+                  const expanded = openBuilding === building.id;
+                  const rooms = meta.rooms.filter((room) => String(room.building_id) === String(building.id));
+                  return (
+                    <li key={building.id} className="overflow-hidden rounded-2xl border border-surface-line bg-surface-raised shadow-card">
+                      <div className="flex items-center gap-2 p-4 sm:px-5">
+                        <button type="button" onClick={() => setOpenBuilding(expanded ? null : building.id)}
+                          aria-expanded={expanded} aria-controls={`building-rooms-${building.id}`}
+                          className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-primary"><IconDatabase className="h-5 w-5" /></span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-semibold">{building.name}</span>
+                            <span className="block truncate text-tiny text-muted">{building.campus_name} · {building.code || 'No code'} · {rooms.length} {rooms.length === 1 ? 'room' : 'rooms'}</span>
+                          </span>
+                          <IconChevronDown className={`h-5 w-5 shrink-0 text-muted transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
+                        </button>
+                        <div className="flex shrink-0 gap-1">
+                          <button type="button" onClick={() => openForm(building)} className="rounded-lg p-2 text-muted hover:bg-surface-sunken hover:text-primary" aria-label={`Edit ${building.name}`}><IconEdit className="h-4 w-4" /></button>
+                          <button type="button" onClick={() => setToDelete(building)} className="rounded-lg p-2 text-danger-light hover:bg-danger/10" aria-label={`Delete ${building.name}`}><IconTrash className="h-4 w-4" /></button>
+                        </div>
+                      </div>
+                      <div id={`building-rooms-${building.id}`} className="grid transition-[grid-template-rows] duration-300 ease-out" style={{ gridTemplateRows: expanded ? '1fr' : '0fr' }}>
+                        <div className="overflow-hidden">
+                          <div className="border-t border-surface-line bg-surface-sunken/60 px-5 py-4">
+                            <p className="mb-3 text-tiny font-semibold uppercase tracking-wide text-muted">Floors and rooms</p>
+                            {rooms.length ? <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                              {rooms.map((room) => (
+                                <li key={room.id} className="flex items-center justify-between gap-3 rounded-xl border border-surface-line bg-surface-raised px-3 py-2.5">
+                                  <span className="truncate text-small font-medium">{room.name}</span>
+                                  <span className="shrink-0 rounded-md bg-surface-sunken px-2 py-1 text-tiny text-muted">{room.floor ? `Floor ${room.floor}` : 'Floor not set'}</span>
+                                </li>
+                              ))}
+                            </ul> : <p className="text-small text-muted">No rooms have been added to this building yet.</p>}
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+        ) : (
+          <DataTable caption={cfg.label} columns={columns} rows={pageRows} loading={loading} error={error} onRetry={reload}
+            empty={<EmptyState icon={IconDatabase} title={`No ${cfg.label.toLowerCase()} found`} hint="Add one with the button above." />} />
+        )}
         <Pagination pagination={pagination} onPage={setPage} />
       </div>
 

@@ -113,9 +113,7 @@ class UserController
         if ($id === (int) $me['id']) Response::error('You cannot delete your own account here. Use My Account instead.', 409);
         if ($target['role'] === 'super_admin' && User::countByRole('super_admin') <= 1) Response::error('Cannot delete the only Super Admin.', 409);
 
-        foreach (Database::all('SELECT i.file_path FROM report_images i JOIN reports r ON r.id = i.report_id WHERE r.user_id = ?', [$id]) as $f) {
-            Uploader::delete($f['file_path']);
-        }
+        Report::deleteForUser($id);
         AuditLog::log((int) $me['id'], 'user.delete', 'user', $id, ['email' => $target['email']]);
         User::delete($id);
         Response::ok(null, 'User deleted.');

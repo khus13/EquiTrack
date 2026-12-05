@@ -24,10 +24,10 @@ export default function Navbar() {
 
   const doLogout = async () => { setMenu(false); setMobile(false); await logout(); navigate('/'); };
   const link = ({ isActive }) => `rounded-pill px-3 py-1.5 font-display font-semibold hover:text-accent ${isActive ? 'text-accent' : 'text-white'}`;
-  const reportFormPath = user && hasRole(user, 'admin') ? '/admin/reports/new' : '/reports/new';
+  const canFileReport = user?.role === 'user';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-surface-line bg-surface-nav">
+    <header className="sticky top-0 z-40 border-b border-surface-line bg-surface-nav shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
         <Logo className="h-11" to={user ? homePathFor(user) : '/'} />
         <p className="hidden text-small font-semibold leading-tight xl:block">
@@ -39,19 +39,17 @@ export default function Navbar() {
             <>
               <NavLink to={homePathFor(user)} className={link}>Home</NavLink>
               <span aria-hidden="true" className="mx-1 h-6 border-l border-white/15" />
-              <NavLink to={reportFormPath} className={link}>File a report</NavLink>
-              <span aria-hidden="true" className="mx-1 h-6 border-l border-white/15" />
+              {canFileReport && <><NavLink to="/reports/new" className={link}>File a report</NavLink><span aria-hidden="true" className="mx-1 h-6 border-l border-white/15" /></>}
               {!hasRole(user, 'admin') && <NavLink to="/directory" className={link}>Directory</NavLink>}
               {!hasRole(user, 'admin') && <span aria-hidden="true" className="mx-1 h-6 border-l border-white/15" />}
               <NavLink to="/faqs" className={link}>FAQs</NavLink>
-              <span aria-hidden="true" className="mx-1 h-6 border-l border-white/15" />
               <div className="relative" ref={box}>
                 <button type="button" onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu} aria-label="Account menu"
                         className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black hover:ring-2 hover:ring-accent">
                   <IconUser className="h-6 w-6" />
                 </button>
                 {menu && (
-                  <div role="menu" className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-surface-line bg-surface-raised shadow-card">
+                  <div role="menu" className="account-menu absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-surface-line shadow-card">
                     <div className="border-b border-surface-line px-4 py-3">
                       <p className="truncate font-semibold">{user.full_name}</p>
                       <p className="truncate text-tiny text-muted">{user.email} · {ROLE_LABEL[user.role]}</p>
@@ -91,7 +89,7 @@ export default function Navbar() {
             {user ? (
               <>
                 <li><Link to={homePathFor(user)} onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2">Home</Link></li>
-                <li><NavLink to={reportFormPath} onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2 text-primary">File a report</NavLink></li>
+                {canFileReport && <li><NavLink to="/reports/new" onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2 text-primary">File a report</NavLink></li>}
                 <li><Link to={hasRole(user, 'admin') ? '/admin/reports' : '/reports'} onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2">{hasRole(user, 'admin') ? 'All reports' : 'My reports'}</Link></li>
                 {!hasRole(user, 'admin') && <li><Link to="/directory" onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2">Directory</Link></li>}
                 <li><Link to="/account" onClick={() => setMobile(false)} className="block rounded-xl px-3 py-2">Profile info</Link></li>

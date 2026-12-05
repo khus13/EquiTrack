@@ -35,14 +35,27 @@ class AuthController
             'last_name'  => Validator::clean(Request::input('last_name')),
             'email'      => strtolower(Validator::clean(Request::input('email'))),
         ];
+        $questionId = Request::input('question_id');
+        $answer = PasswordRecovery::normalizeAnswer(Validator::clean(Request::input('answer')));
         $password = (string) Request::input('password', '');
         $confirm  = (string) Request::input('confirm_password', '');
 
-        $errors = Validator::check($in, [
+        $errors = Validator::check($in + [
+            'question_id' => $questionId,
+            'answer' => $answer,
+        ], [
             'first_name' => 'required|max:80|letters',
             'last_name'  => 'required|max:80|letters',
             'email'      => 'required|email|max:190',
+            'question_id' => 'required|int',
+            'answer' => 'required|min:3|max:72',
         ]);
+        if (!isset($errors['question_id']) && !PasswordRecovery::validQuestionId($questionId)) {
+            $errors['question_id'] = 'Choose a valid recovery question.';
+        }
+        if (!isset($errors['answer']) && strlen($answer) > 72) {
+            $errors['answer'] = 'Answer must be no more than 72 bytes.';
+        }
         if (!isset($errors['email'])) {
             $domains = config('auth.email_domains');
             if ($domains && !in_array(substr(strrchr($in['email'], '@'), 1), $domains, true)) {
@@ -55,7 +68,16 @@ class AuthController
         if ($password !== $confirm) $errors['confirm_password'] = 'Passwords do not match.';
         if ($errors) Response::validation($errors);
 
-        $id = User::create($in + ['password' => $password, 'role' => 'user']);
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $id = User::create($in + ['password' => $password, 'role' => 'user']);
+            PasswordRecovery::store($id, (int) $questionId, $answer);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
         self::startSession($id);
         AuditLog::log($id, 'auth.register', 'user', $id);
         Response::created(self::session(User::find($id)), 'Account created. Welcome to EquiTrack!');
@@ -93,6 +115,63 @@ class AuthController
         self::startSession((int) $user['id']);
         AuditLog::log((int) $user['id'], 'auth.login', 'user', (int) $user['id']);
         Response::ok(self::session(User::find((int) $user['id'])), 'Signed in.');
+    }
+
+    /** POST /api/auth/forgot-password */
+    public static function forgotPassword(array $p): never
+    {
+        $email = strtolower(Validator::clean(Request::input('email')));
+        $questionId = Request::input('question_id');
+        $answer = PasswordRecovery::normalizeAnswer(Validator::clean(Request::input('answer')));
+        $password = (string) Request::input('password', '');
+        $confirm = (string) Request::input('confirm_password', '');
+        $errors = Validator::check([
+            'email' => $email,
+            'question_id' => $questionId,
+            'answer' => $answer,
+        ], [
+            'email' => 'required|email|max:190',
+            'question_id' => 'required|int',
+            'answer' => 'required|min:3|max:72',
+        ]);
+        if (!isset($errors['answer']) && strlen($answer) > 72) {
+            $errors['answer'] = 'Answer must be no more than 72 bytes.';
+        }
+        if (!isset($errors['question_id']) && !PasswordRecovery::validQuestionId($questionId)) {
+            $errors['question_id'] = 'Choose a valid recovery question.';
+        }
+        if ($e = Validator::passwordError($password)) $errors['password'] = $e;
+        if ($password !== $confirm) $errors['confirm_password'] = 'Passwords do not match.';
+        if ($errors) Response::validation($errors);
+
+        $since = date('Y-m-d H:i:s', time() - 900);
+        $attempts = (int) Database::value(
+            "SELECT COUNT(*) FROM audit_logs WHERE action = 'auth.password_recovery_attempt' AND ip_address = ? AND created_at >= ?",
+            [Request::ip(), $since]
+        );
+        if ($attempts >= 5) {
+            Response::error('Too many recovery attempts. Please try again in 15 minutes.', 429);
+        }
+        AuditLog::log(null, 'auth.password_recovery_attempt');
+
+        $user = User::findByEmailWithHash($email);
+        $recovery = $user
+            ? Database::one('SELECT question_id, answer_hash FROM password_recovery_questions WHERE user_id = ?', [(int) $user['id']])
+            : null;
+        $answerHash = $recovery && (int) $recovery['question_id'] === (int) $questionId
+            ? $recovery['answer_hash']
+            : self::DUMMY_HASH;
+        $answerMatches = password_verify($answer, $answerHash);
+
+        if (!$user || $user['status'] !== 'active' || !$recovery
+            || (int) $recovery['question_id'] !== (int) $questionId || !$answerMatches) {
+            AuditLog::log($user ? (int) $user['id'] : null, 'auth.password_recovery_failed');
+            Response::error('The recovery details did not match an active account.', 422);
+        }
+
+        User::setPassword((int) $user['id'], $password);
+        AuditLog::log((int) $user['id'], 'auth.password_recovered', 'user', (int) $user['id']);
+        Response::ok(null, 'Password updated. You can now sign in.');
     }
 
     /** POST /api/auth/logout */

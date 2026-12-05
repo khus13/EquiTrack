@@ -31,6 +31,10 @@ export function validateRegister(v) {
   const p = passwordProblem(v.password);
   if (p) e.password = p;
   if (v.confirm_password !== v.password) e.confirm_password = 'Passwords do not match.';
+  if (!v.question_id) e.question_id = 'Choose a recovery question.';
+  if (!v.answer.trim()) e.answer = 'Enter an answer to your recovery question.';
+  else if (v.answer.trim().length < 3) e.answer = 'Answer must be at least 3 characters.';
+  else if (v.answer.length > 72) e.answer = 'Answer must be no more than 72 characters.';
   return e;
 }
 
@@ -66,8 +70,8 @@ export function validateReport(v, photos = []) {
   else if (v.item_name.trim().length > 150) e.item_name = 'Keep the name under 150 characters.';
   if (!v.category_id) e.category_id = 'Select a category.';
   if (!v.campus_id) e.campus_id = 'Select a campus.';
-  if (!v.building_id) e.building_id = 'Select a building.';
-  if (!v.room_id) e.room_id = 'Select the room / location.';
+  if (!v.building_name?.trim()) e.building_name = 'Enter or select a building.';
+  if (!v.room_name?.trim()) e.room_name = 'Enter or select a room / location.';
   if (!v.damage_type_id) e.damage_type_id = 'Select the type of damage.';
   if (!v.priority) e.priority = 'Select a priority.';
   if (v.description.trim().length > 2000) e.description = 'Keep the description under 2000 characters.';

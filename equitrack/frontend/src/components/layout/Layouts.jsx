@@ -1,10 +1,10 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar.jsx';
 import Footer from './Footer.jsx';
 import Sidebar from './Sidebar.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { hasRole } from '../../lib/constants.js';
-import { IconGrid, IconClipboard, IconUser, IconCog, IconUsers, IconDatabase, IconBox, IconShield, IconChart, IconPlus } from '../ui/Icons.jsx';
+import { IconGrid, IconClipboard, IconUser, IconCog, IconUsers, IconDatabase, IconShield, IconChart } from '../ui/Icons.jsx';
 
 /** Public + user pages: top navbar, content, footer. */
 export function AppLayout() {
@@ -21,6 +21,7 @@ export function AppLayout() {
 /** Account pages (screenshots): sidebar with Back / Account / My Reports. */
 export function AccountLayout() {
   const { user } = useAuth();
+  const isSecurityPage = useLocation().pathname === '/account/security';
   if (hasRole(user, 'admin')) return <StaffLayout />;
   const sections = [
     { items: [
@@ -29,7 +30,7 @@ export function AccountLayout() {
     ] },
     { items: [{ to: '/reports', label: hasRole(user, 'admin') ? 'All reports' : 'My reports', icon: IconClipboard, end: true }] },
   ];
-  return <PanelShell sidebar={<Sidebar sections={sections} backTo="/dashboard" />} />;
+  return <PanelShell sidebar={<Sidebar sections={sections} backTo="/dashboard" showHome={!isSecurityPage} />} />;
 }
 
 /** Admin + Super Admin panel: sidebar content depends on the role. */
@@ -43,12 +44,10 @@ export function StaffLayout() {
   if (isAdmin) {
     sections.push({ title: 'Admin', items: [
       { to: '/admin', label: 'Dashboard', icon: IconGrid, end: true },
-      { to: '/admin/reports/new', label: 'File a report', icon: IconPlus, end: true },
       { to: '/admin/reports', label: 'All reports', icon: IconClipboard, end: true },
       { to: '/admin/statistics', label: 'Statistics', icon: IconChart },
       { to: '/admin/users', label: 'Users', icon: IconUsers },
       { to: '/admin/reference', label: 'Reference data', icon: IconDatabase },
-      { to: '/admin/directory', label: 'Manage directory', icon: IconBox },
     ] });
   }
 

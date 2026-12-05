@@ -6,6 +6,7 @@ import { homePathFor } from './lib/constants.js';
 
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
 import Register from './pages/Register.jsx';
 import FAQs from './pages/FAQs.jsx';
 import { NotFound, Unauthorized } from './pages/NotFound.jsx';
@@ -24,15 +25,15 @@ import ManageReports from './pages/admin/ManageReports.jsx';
 import Statistics from './pages/admin/Statistics.jsx';
 import Users from './pages/superadmin/Users.jsx';
 import ReferenceData from './pages/admin/ReferenceData.jsx';
-import DirectoryManage from './pages/admin/DirectoryManage.jsx';
 import AuditLogs from './pages/superadmin/AuditLogs.jsx';
 
 /**
  * ROUTE MAP
- *   public ............ /  /login  /register  /faqs  /directory  /reports/:id  /unauthorized
- *   any signed-in user  /dashboard  /reports  /reports/new  /account/*
+ *   public ............ /  /login  /forgot-password  /register  /faqs  /directory  /reports/:id  /unauthorized
+ *   regular users ..... /dashboard  /reports  /reports/new  /account/*
+ *   any signed-in user  /account/*
  *   admin + super admin /admin  /admin/reports  /admin/reports/:id
- *   super admin only .. /super-admin  /super-admin/users|reference|directory|audit
+ *   super admin only .. /super-admin  /super-admin/users  /super-admin/audit
  *   anything else ..... 404
  */
 export default function App() {
@@ -48,7 +49,9 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardHome />} />
           <Route path="/reports" element={<MyReports />} />
-          <Route path="/reports/new" element={<SubmitReport />} />
+          <Route element={<OnlyRoles roles={['user']} />}>
+            <Route path="/reports/new" element={<SubmitReport />} />
+          </Route>
         </Route>
         <Route path="/reports/:id" element={<ReportDetail />} />
 
@@ -57,6 +60,7 @@ export default function App() {
 
       {/* auth screens (no navbar) */}
       <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/register" element={<Register />} />
 
       {/* account screens (sidebar) */}
@@ -74,13 +78,11 @@ export default function App() {
 
           {/* admin only */}
           <Route element={<OnlyRoles roles={['admin']} />}>
-            <Route path="/admin/reports/new" element={<SubmitReport />} />
             <Route path="/admin/reports" element={<ManageReports />} />
             <Route path="/admin/reports/:id" element={<ReportDetail />} />
             <Route path="/admin/statistics" element={<Statistics />} />
             <Route path="/admin/users" element={<Users />} />
             <Route path="/admin/reference" element={<ReferenceData />} />
-            <Route path="/admin/directory" element={<DirectoryManage />} />
           </Route>
         </Route>
       </Route>

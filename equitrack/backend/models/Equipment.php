@@ -111,7 +111,7 @@ class Equipment
         }
 
         return Database::insert(
-            'INSERT INTO equipment (asset_tag, name, category_id, type_id, room_id, status, description) VALUES (?,?,?,?,?,?,?)',
+            'INSERT INTO equipment (asset_tag, name, category_id, type_id, room_id, status, description, is_report_generated) VALUES (?,?,?,?,?,?,?,1)',
             [$assetTag, $report['item_name'], $report['category_id'], null, $report['room_id'], 'needs_repair', null]
         );
     }
@@ -119,8 +119,19 @@ class Equipment
     public static function update(int $id, array $d): void
     {
         Database::run(
-            'UPDATE equipment SET asset_tag=?, name=?, category_id=?, type_id=?, room_id=?, status=?, description=?, updated_at=? WHERE id=?',
+            'UPDATE equipment SET asset_tag=?, name=?, category_id=?, type_id=?, room_id=?, status=?, description=?, is_report_generated=0, updated_at=? WHERE id=?',
             [$d['asset_tag'], $d['name'], $d['category_id'], $d['type_id'], $d['room_id'], $d['status'], $d['description'], date('Y-m-d H:i:s'), $id]);
+    }
+
+    public static function deleteGeneratedIfUnused(int $id): bool
+    {
+        $isGenerated = Database::value('SELECT is_report_generated FROM equipment WHERE id = ?', [$id]);
+        if (!$isGenerated || Database::value('SELECT 1 FROM reports WHERE equipment_id = ? LIMIT 1', [$id])) {
+            return false;
+        }
+
+        self::delete($id);
+        return true;
     }
 
     public static function delete(int $id): void

@@ -2,21 +2,11 @@
 /**
  * EquiTrack design tokens (Tailwind config)
  * ------------------------------------------------------------------
- * Look & feel comes from the Canva screens: dark charcoal surfaces,
- * lime + blue logo accents, green pill buttons, cream inputs.
+ * EquiTrack design tokens. Values are CSS variables so the application theme
+ * can switch between light and dark without changing component classes.
  *
- * ROLE OF EACH COLOR
- *   primary   green  -> main buttons, links, focus
- *   secondary blue   -> headings/labels (logo blue)
- *   accent    lime   -> page titles, active nav, highlights (logo lime)
- *   surface   dark neutrals -> page / card / sidebar backgrounds
- *   status    amber/blue/green/red -> Pending / In Progress / Solved / Urgent
- *
- * CONTRAST NOTES (WCAG AA = 4.5:1 for normal text)
- *   white on primary-btn (#468006)  = 4.8:1   OK
- *   primary (#66aa0c) on surface-base (#29292e) = 5.3:1  OK (use for text on dark)
- *   secondary-300 (#7e9bf0) on surface-base = 5.4:1  OK (the raw logo blue #3b5fc0 is too dark for text)
- *   ink (#1b1b1f) on cream (#fdfdf0) = 16:1  OK
+ * Primary colors identify actions and status; surface and typography tokens
+ * are switched by data-theme on the document root.
  */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
@@ -24,37 +14,40 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#66aa0c',   // green for text/borders on dark backgrounds
-          btn: '#468006',       // green for button FILLS with white text
-          hover: '#3f6b00',
-          light: '#8fd23a',
+          DEFAULT: 'rgb(var(--primary) / <alpha-value>)',
+          btn: 'rgb(var(--primary-button) / <alpha-value>)',
+          hover: 'rgb(var(--primary-hover) / <alpha-value>)',
+          light: 'rgb(var(--primary-light) / <alpha-value>)',
         },
         secondary: {
-          DEFAULT: '#3b5fc0',   // logo blue (fills, borders)
-          300: '#7e9bf0',       // readable blue for text on dark
-          400: '#5a7fe0',
+          DEFAULT: 'rgb(var(--secondary) / <alpha-value>)',
+          300: 'rgb(var(--secondary-readable) / <alpha-value>)',
+          400: 'rgb(var(--secondary-readable) / <alpha-value>)',
         },
         accent: {
-          DEFAULT: '#b5f26e',   // logo lime
-          dark: '#9ad84f',
+          DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
+          dark: 'rgb(var(--accent-dark) / <alpha-value>)',
         },
         surface: {
-          nav: '#000000',       // navbar + sidebar
-          base: '#29292e',      // page background
-          sunken: '#1d1d21',    // inputs on cards, table headers
-          raised: '#424245',    // cards / panels
-          line: '#55555b',      // borders
+          nav: 'rgb(var(--nav) / <alpha-value>)',
+          base: 'rgb(var(--page) / <alpha-value>)',
+          sunken: 'rgb(var(--sunken) / <alpha-value>)',
+          raised: 'rgb(var(--raised) / <alpha-value>)',
+          line: 'rgb(var(--line) / <alpha-value>)',
         },
-        cream: '#fdfdf0',       // light inputs
-        ink: '#1b1b1f',         // text on cream
-        muted: '#b4b4ba',       // secondary text (7.4:1 on base)
+        cream: 'rgb(var(--cream) / <alpha-value>)',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+        muted: 'rgb(var(--muted) / <alpha-value>)',
         status: {
-          pending: '#e6a317',   // amber
-          progress: '#4d8dff',  // blue
-          solved: '#66aa0c',    // green
-          urgent: '#d6204f',    // red
+          pending: 'rgb(var(--status-pending) / <alpha-value>)',
+          progress: 'rgb(var(--status-progress) / <alpha-value>)',
+          solved: 'rgb(var(--status-solved) / <alpha-value>)',
+          urgent: 'rgb(var(--status-urgent) / <alpha-value>)',
         },
-        danger: { DEFAULT: '#c8174a', light: '#ff7a9a' },
+        danger: {
+          DEFAULT: 'rgb(var(--danger) / <alpha-value>)',
+          light: 'rgb(var(--danger-light) / <alpha-value>)',
+        },
       },
       fontFamily: {
         sans: ['"Hanken Grotesk"', 'system-ui', 'sans-serif'],
@@ -70,10 +63,10 @@ export default {
         h1: ['2.125rem', { lineHeight: '2.5rem', fontWeight: '800' }],
         display: ['clamp(2.25rem, 6vw, 4rem)', { lineHeight: '1.05', fontWeight: '800' }],
       },
-      borderRadius: { pill: '9999px', card: '1.25rem' },
+      borderRadius: { pill: '9999px', card: '1rem' },
       boxShadow: {
-        card: '0 4px 24px rgba(0,0,0,0.35)',
-        focus: '0 0 0 3px rgba(181,242,110,0.55)',
+        card: 'var(--card-shadow)',
+        focus: 'var(--focus-ring)',
       },
       keyframes: {
         'toast-in': { from: { opacity: 0, transform: 'translateY(8px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
