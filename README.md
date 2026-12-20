@@ -2,8 +2,7 @@
 
 EquiTrack is a digital tracking system for institutional equipment and infrastructure, built for the
 University of San Carlos – Talamban Campus, an educational institution located in Cebu, Philippines. Students and staff **report damaged
-equipment**, maintenance staff **repair and close reports**, and a Super Admin **manages
-users, reference data, the equipment directory and audit logs**.
+equipment**, maintenance staff **repair and close reports**, and a Super Admin **manages users, reference data, the equipment directory and audit logs**.
 
 ## Stack
 
